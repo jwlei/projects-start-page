@@ -1,0 +1,308 @@
+// Recent projects: a configurable grid (3x3 by default) with search, sort, paging, pins, notes and keyboard control.
+(function () {
+    'use strict';
+
+    const L = window.LaunchpadList;
+    const app = window.Launchpad;
+    const { state } = app;
+    const { columns: COLUMNS, rows: ROWS } = L.parseGridSize(app.data.gridSize);
+    const PER_PAGE = COLUMNS * ROWS;
+
+    const grid = document.querySelector('.projects-grid');
+    // CSSOM, not a style attribute: the page's CSP blocks inline style attributes
+    grid.style.setProperty('--columns', String(COLUMNS));
+    const search = document.querySelector('.recent-search');
+    const sortSelect = document.querySelector('.recent-sort');
+    const empty = document.querySelector('.no-projects');
+    const count = document.querySelector('.recent-count');
+    const pager = document.querySelector('.pager');
+    const pagerLabel = document.querySelector('.pager-label');
+    const [prevButton, nextButton] = document.querySelectorAll('.pager-button');
+
+    let sort = app.data.sort;
+    let arranged = []; // all matches, in display order
+    let visible = [];  // the current page; keys 1-9 address its first nine
+    let lastFocusIndex = 0;
+
+    const FOLDER_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 7V17C3 18.1046 3.89543 19 5 19H19C20.1046 19 21 18.1046 21 17V9C21 7.89543 20.1046 7 19 7H12L10 5H5C3.89543 5 3 5.89543 3 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const PIN_SVG = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M9.5 1.5L14.5 6.5L11 8L8 11L8.5 13.5L2.5 7.5L5 8L8 5L9.5 1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 11L1.5 14.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+    const NEW_WINDOW_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="4.5" width="10" height="10" rx="1" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.5H14.5V8M14.5 1.5L8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    search.value = state.query;
+    sortSelect.value = sort;
+
+    /** The fields the extension needs to act on a project (see ProjectContext in commands.ts). */
+    function contextOf(p) {
+        return { projectUri: p.uri, projectKind: p.kind, projectName: p.name, folderPath: p.folderPath, missing: p.missing };
+    }
+
+    function menuContext(p) {
+        const local = !!p.folderPath && !p.missing;
+        return JSON.stringify(Object.assign({
+            webviewSection: 'project',
+            inRecents: true,
+            pinned: p.pinned,
+            canReveal: local,
+            canSetIcon: local,
+            hasCustomIcon: p.hasCustomIcon
+        }, contextOf(p)));
+    }
+
+    function open(p, newWindow) {
+        app.post('open', { ctx: contextOf(p), newWindow });
+    }
+
+    function element(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) { el.className = className; }
+        if (text !== undefined) { el.textContent = text; } // textContent: names and notes are never parsed as HTML
+        return el;
+    }
+
+    function iconElement(icon) {
+        const box = element('div', 'project-icon');
+        if (icon.kind === 'image') {
+            const img = element('img');
+            img.src = icon.src;
+            img.alt = '';
+            box.append(img);
+        } else if (icon.kind === 'text') {
+            box.append(element('span', 'icon-text', icon.text));
+        } else {
+            box.innerHTML = FOLDER_SVG; // constant markup, no user data
+        }
+        return box;
+    }
+
+    function card(p, index) {
+        const el = element('div', 'project-card');
+        el.classList.toggle('is-missing', p.missing);
+        el.classList.toggle('is-pinned', p.pinned);
+        if (p.color) { el.classList.add('color-' + p.color); }
+        el.setAttribute('role', 'listitem');
+        el.tabIndex = -1;
+        el.dataset.uri = p.uri;
+        el.title = (p.remote ? p.remote + '  ' : '') + p.location;
+        el.setAttribute('data-vscode-context', menuContext(p));
+
+        if (index < 9) { el.append(element('span', 'card-key', String(index + 1))); }
+        el.append(iconElement(p.icon));
+
+        const info = element('div', 'project-info');
+        const nameRow = element('div', 'project-name-row');
+        if (p.pinned) {
+            const pin = element('span', 'pin-mark');
+            pin.innerHTML = PIN_SVG;
+            pin.title = 'Pinned';
+            nameRow.append(pin);
+        }
+        nameRow.append(element('span', 'project-name', p.name));
+        info.append(nameRow);
+        info.append(element('div', 'project-path', p.location));
+        if (p.note) { info.append(element('div', 'project-note', p.note)); }
+
+        const badges = element('div', 'badges');
+        if (p.missing) { badges.append(element('span', 'badge badge-missing', 'Missing')); }
+        if (p.kind === 'workspace') { badges.append(element('span', 'badge', 'Workspace')); }
+        if (p.remote) { badges.append(element('span', 'badge badge-remote', p.remote)); }
+        if (badges.childElementCount) { info.append(badges); }
+        el.append(info);
+
+        if (app.showNewWindowButton && !p.missing) {
+            const button = element('button', 'card-new-window');
+            button.innerHTML = NEW_WINDOW_SVG;
+            button.title = 'Open in new window';
+            button.tabIndex = -1;
+            el.append(button);
+        }
+        return el;
+    }
+
+    function render() {
+        const focusWasInGrid = grid.contains(document.activeElement);
+
+        arranged = L.arrange(app.projects, { query: state.query, sort });
+        state.page = L.clampPage(state.page, arranged.length, PER_PAGE);
+        visible = L.pageOf(arranged, state.page, PER_PAGE);
+        grid.replaceChildren(...visible.map(card));
+
+        const filtering = state.query.trim() !== '';
+        empty.hidden = arranged.length > 0;
+        empty.textContent = app.projects.length === 0 ? 'No recent projects found' : 'No recent projects match your search';
+        count.textContent = filtering
+            ? `${arranged.length} of ${app.projects.length} projects`
+            : `${arranged.length} project${arranged.length === 1 ? '' : 's'}`;
+
+        const pages = L.pageCount(arranged.length, PER_PAGE);
+        pager.hidden = pages === 1;
+        pagerLabel.textContent = `${state.page + 1} / ${pages}`;
+        prevButton.disabled = state.page === 0;
+        nextButton.disabled = state.page === pages - 1;
+
+        // Roving tabindex: one card is in the Tab order, arrows move between the rest
+        const cards = cardElements();
+        let target = cards.find(c => c.dataset.uri === state.focusUri);
+        if (!target && cards.length) {
+            target = cards[Math.min(lastFocusIndex, cards.length - 1)];
+        }
+        if (target) {
+            target.tabIndex = 0;
+            if (focusWasInGrid) { target.focus(); }
+        }
+        app.save();
+    }
+
+    function cardElements() {
+        return Array.from(grid.querySelectorAll('.project-card'));
+    }
+
+    function projectOf(el) {
+        const cardEl = el && el.closest('.project-card');
+        return cardEl ? visible.find(p => p.uri === cardEl.dataset.uri) : undefined;
+    }
+
+    function goToPage(page, focusIndex) {
+        const pages = L.pageCount(arranged.length, PER_PAGE);
+        if (page < 0 || page >= pages) {
+            return false;
+        }
+        state.page = page;
+        render();
+        const cards = cardElements();
+        const target = cards[focusIndex === 'last' ? cards.length - 1 : Math.min(focusIndex, cards.length - 1)];
+        if (target) { target.focus(); }
+        return true;
+    }
+
+    function focusCard(index) {
+        const cards = cardElements();
+        if (index >= cards.length) { return goToPage(state.page + 1, 0); }
+        if (index < 0) { return goToPage(state.page - 1, 'last'); }
+        cards[index].focus();
+        return true;
+    }
+
+    /** Same column one row down; from a short last row go to the last card; from the last row, next page. */
+    function moveDown(index) {
+        const below = index + COLUMNS;
+        const lastIndex = visible.length - 1;
+        if (below <= lastIndex) {
+            focusCard(below);
+        } else if (Math.floor(index / COLUMNS) < Math.floor(lastIndex / COLUMNS)) {
+            focusCard(lastIndex);
+        } else {
+            goToPage(state.page + 1, index % COLUMNS);
+        }
+    }
+
+    // Mouse
+    grid.addEventListener('click', e => {
+        const p = projectOf(e.target);
+        if (!p || e.detail > 1) { return; } // ignore the second click of a double-click
+        open(p, !!e.target.closest('.card-new-window') || app.isNewWindowClick(e));
+    });
+    grid.addEventListener('auxclick', e => {
+        const p = projectOf(e.target);
+        if (p && app.isNewWindowMiddleClick(e)) { open(p, true); }
+    });
+
+    // Focus tracking for roving tabindex and restoring focus after a re-render
+    grid.addEventListener('focusin', e => {
+        const cardEl = e.target.closest('.project-card');
+        if (!cardEl) { return; }
+        cardElements().forEach(c => { c.tabIndex = c === cardEl ? 0 : -1; });
+        state.focusUri = cardEl.dataset.uri;
+        lastFocusIndex = cardElements().indexOf(cardEl);
+        app.save();
+    });
+
+    // Keys on a focused card
+    grid.addEventListener('keydown', e => {
+        const p = projectOf(e.target);
+        if (!p || e.altKey) { return; }
+        const index = visible.indexOf(p);
+        const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+
+        switch (key) {
+            case 'ArrowRight': focusCard(index + 1); break;
+            case 'ArrowLeft': focusCard(index - 1); break;
+            case 'ArrowDown': moveDown(index); break;
+            case 'ArrowUp': index < COLUMNS ? search.focus() : focusCard(index - COLUMNS); break;
+            case 'Home': focusCard(0); break;
+            case 'End': focusCard(visible.length - 1); break;
+            case 'PageDown': goToPage(state.page + 1, 0); break;
+            case 'PageUp': goToPage(state.page - 1, 0); break;
+            case 'Enter': open(p, e.ctrlKey || e.metaKey || e.shiftKey); break;
+            case 'p': app.post('togglePin', { ctx: contextOf(p) }); break;
+            case 't': app.post('editNote', { ctx: contextOf(p) }); break;
+            case 'Delete':
+                if (!p.missing) { return; }
+                app.post('remove', { ctx: contextOf(p) });
+                break;
+            default: return;
+        }
+        e.preventDefault();
+    });
+
+    // Keys anywhere on the page (except while typing): "/" to search, 1-9 to open
+    document.addEventListener('keydown', e => {
+        if (app.isTyping(document.activeElement) || e.ctrlKey || e.metaKey || e.altKey) {
+            return;
+        }
+        if (e.key === '/') {
+            e.preventDefault();
+            search.focus();
+            search.select();
+            return;
+        }
+        // e.code, not e.key: Shift+1 gives "!" (or another symbol on non-US layouts)
+        const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+        if (digit && visible[digit[1] - 1]) {
+            e.preventDefault();
+            open(visible[digit[1] - 1], e.shiftKey);
+        }
+    });
+
+    // Search box
+    search.addEventListener('input', () => {
+        state.query = search.value;
+        state.page = 0;
+        render();
+    });
+    search.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && arranged[0]) {
+            e.preventDefault();
+            open(arranged[0], e.ctrlKey || e.metaKey || e.shiftKey);
+        } else if (e.key === 'Escape') {
+            if (search.value) {
+                search.value = '';
+                search.dispatchEvent(new Event('input'));
+            } else {
+                search.blur();
+            }
+        } else if (e.key === 'ArrowDown' && visible.length) {
+            e.preventDefault();
+            cardElements()[0].focus();
+        }
+    });
+
+    sortSelect.addEventListener('change', () => {
+        sort = sortSelect.value;
+        state.page = 0;
+        app.post('setSort', { sort });
+        render();
+    });
+
+    prevButton.addEventListener('click', () => { state.page--; render(); });
+    nextButton.addEventListener('click', () => { state.page++; render(); });
+
+    // Fresh data after pin/note/remove, without reloading the page
+    window.addEventListener('message', e => {
+        if (e.data && e.data.type === 'projects') {
+            app.setProjects(e.data.projects);
+            render();
+        }
+    });
+
+    render();
+})();

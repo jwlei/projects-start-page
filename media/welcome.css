@@ -1,0 +1,586 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--vscode-editor-background);
+    color: var(--vscode-editor-foreground);
+    font-family: var(--vscode-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+    font-size: var(--vscode-font-size, 13px);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 24px;
+}
+
+.container {
+    max-width: 1280px;
+    width: 100%;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* Settings gear: faint until the pointer is near the top right corner */
+
+.settings-button {
+    position: fixed;
+    top: 10px;
+    right: 14px;
+    z-index: 10;
+    display: flex;
+    padding: 6px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--vscode-icon-foreground, var(--vscode-foreground));
+    cursor: pointer;
+    opacity: 0.15;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.settings-button:hover,
+.settings-button:focus-visible {
+    opacity: 1;
+    background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.2));
+}
+
+.settings-button:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+}
+
+/* Header and quick actions */
+
+.header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.header h1 {
+    font-size: 2em;
+    font-weight: 400;
+    margin-bottom: 8px;
+    color: var(--vscode-foreground);
+}
+
+.subtitle {
+    color: var(--vscode-descriptionForeground);
+    font-size: 1.1em;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+}
+
+.action-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--vscode-button-background);
+    color: var(--vscode-button-foreground);
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.action-button:hover {
+    background: var(--vscode-button-hoverBackground);
+}
+
+.action-button:focus-visible {
+    outline: 2px solid var(--vscode-focusBorder);
+    outline-offset: 2px;
+}
+
+.action-button svg {
+    flex-shrink: 0;
+}
+
+/* Two columns: the projects-folder mirror left, recent projects right */
+
+.columns {
+    display: grid;
+    grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr);
+    gap: 32px;
+    align-items: stretch;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    min-height: 28px;
+}
+
+.section-header h2 {
+    font-size: 1.2em;
+    font-weight: 500;
+    color: var(--vscode-foreground);
+    white-space: nowrap;
+}
+
+input[type="text"],
+select {
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--vscode-input-foreground);
+    background: var(--vscode-input-background);
+    border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, transparent));
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+input[type="text"]::placeholder {
+    color: var(--vscode-input-placeholderForeground);
+}
+
+input[type="text"]:focus,
+select:focus {
+    outline: 1px solid var(--vscode-focusBorder);
+    outline-offset: -1px;
+}
+
+select {
+    background: var(--vscode-dropdown-background);
+    color: var(--vscode-dropdown-foreground);
+    border-color: var(--vscode-dropdown-border, transparent);
+}
+
+/* Recent projects */
+
+.recent-tools {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+.recent-search {
+    flex: 1;
+    max-width: 320px;
+    min-width: 120px;
+}
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); /* --columns: projectLaunchpad.gridSize */
+    grid-auto-rows: minmax(96px, auto);
+    gap: 12px;
+}
+
+.project-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+    border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent));
+    border-left: 3px solid var(--tag-color, var(--vscode-widget-border, var(--vscode-panel-border, transparent)));
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    min-width: 0;
+}
+
+.project-card:hover {
+    background: var(--vscode-list-hoverBackground);
+    border-color: var(--vscode-focusBorder);
+    border-left-color: var(--tag-color, var(--vscode-focusBorder));
+}
+
+.project-card:focus-visible {
+    outline: 2px solid var(--vscode-focusBorder);
+    outline-offset: -2px;
+}
+
+.project-card.is-missing {
+    opacity: 0.6;
+}
+
+.project-card.is-missing .project-name {
+    text-decoration: line-through;
+}
+
+.color-red { --tag-color: var(--vscode-charts-red, #f14c4c); }
+.color-orange { --tag-color: var(--vscode-charts-orange, #d18616); }
+.color-yellow { --tag-color: var(--vscode-charts-yellow, #cca700); }
+.color-green { --tag-color: var(--vscode-charts-green, #89d185); }
+.color-blue { --tag-color: var(--vscode-charts-blue, #3794ff); }
+.color-purple { --tag-color: var(--vscode-charts-purple, #b180d7); }
+
+.card-key {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    font-size: 0.75em;
+    color: var(--vscode-descriptionForeground);
+    opacity: 0.6;
+}
+
+.card-new-window {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    display: none;
+    padding: 3px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--vscode-icon-foreground, var(--vscode-foreground));
+    cursor: pointer;
+}
+
+.project-card:hover .card-new-window,
+.project-card:focus-within .card-new-window {
+    display: flex;
+}
+
+.card-new-window:hover {
+    background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.2));
+}
+
+.project-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2));
+    border-radius: 6px;
+    color: var(--vscode-symbolIcon-folderForeground, var(--vscode-icon-foreground, #dcb67a));
+    overflow: hidden;
+}
+
+.project-icon img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.icon-text {
+    font-size: 20px;
+    line-height: 1;
+    color: var(--vscode-foreground);
+}
+
+.tree-icon .icon-text {
+    font-size: 13px;
+}
+
+.project-info {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.project-name-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 2px;
+    padding-right: 12px;
+}
+
+.pin-mark {
+    display: flex;
+    flex-shrink: 0;
+    color: var(--vscode-textLink-foreground);
+}
+
+.project-name {
+    font-weight: 500;
+    color: var(--vscode-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.project-path,
+.project-note {
+    font-size: 0.9em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.project-path {
+    color: var(--vscode-descriptionForeground);
+}
+
+.project-note {
+    color: var(--vscode-foreground);
+    font-style: italic;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.badge {
+    font-size: 0.75em;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: var(--vscode-badge-background);
+    color: var(--vscode-badge-foreground);
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.badge-remote {
+    background: var(--vscode-statusBarItem-remoteBackground, var(--vscode-badge-background));
+    color: var(--vscode-statusBarItem-remoteForeground, var(--vscode-badge-foreground));
+}
+
+.badge-missing {
+    background: var(--vscode-inputValidation-errorBackground, #5a1d1d);
+    color: var(--vscode-errorForeground, #f48771);
+}
+
+.recent-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    min-height: 24px;
+    color: var(--vscode-descriptionForeground);
+    font-size: 0.9em;
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pager-button {
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 4px;
+    background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2));
+    color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.pager-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.no-projects {
+    color: var(--vscode-descriptionForeground);
+    font-style: italic;
+    padding: 20px;
+    text-align: center;
+    background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+    border: 1px dashed var(--vscode-widget-border, var(--vscode-panel-border, rgba(128, 128, 128, 0.3)));
+    border-radius: 6px;
+}
+
+/* Projects-folder mirror */
+
+.folders {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.folders-root {
+    margin-left: auto;
+    color: var(--vscode-descriptionForeground);
+    font-size: 0.9em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    direction: rtl; /* when cut off, keep the end of the path visible */
+}
+
+.folder-filter {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+/* Fills the height of the recent-projects column instead of setting it: the absolutely positioned
+   inner box adds nothing to the row height, so the list scrolls rather than stretching. */
+.folder-scroll {
+    position: relative;
+    flex: 1;
+    min-height: 320px;
+    background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+    border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent));
+    border-radius: 6px;
+}
+
+.folder-scroll-inner {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    padding: 4px 0;
+}
+
+.tree,
+.tree ul {
+    list-style: none;
+}
+
+.tree ul {
+    padding-left: 16px;
+}
+
+.tree-item[aria-expanded="false"] > ul {
+    display: none;
+}
+
+.tree-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.tree-row:hover {
+    background: var(--vscode-list-hoverBackground);
+}
+
+.tree-row:focus {
+    outline: 1px solid var(--vscode-list-focusOutline, var(--vscode-focusBorder));
+    outline-offset: -1px;
+    background: var(--vscode-list-inactiveSelectionBackground, var(--vscode-list-hoverBackground));
+}
+
+.chevron {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin: 0 -3px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    color: var(--vscode-icon-foreground, var(--vscode-foreground));
+    transition: transform 0.1s ease;
+}
+
+/* On a project the arrow is its own button (the name opens), so show it as one */
+.tree-item:not([data-kind="group"]) > .tree-row .chevron:not(:empty):hover {
+    background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.25));
+}
+
+.tree-item.loading > .tree-row .chevron {
+    opacity: 0.4;
+}
+
+.tree-item[aria-expanded="true"] > .tree-row .chevron,
+.tree.filtering .tree-item.f-ancestor > .tree-row .chevron {
+    transform: rotate(90deg);
+}
+
+.tree-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--vscode-symbolIcon-folderForeground, var(--vscode-icon-foreground, #dcb67a));
+}
+
+.tree-item[data-kind="project"] > .tree-row .tree-icon {
+    color: var(--vscode-symbolIcon-moduleForeground, var(--vscode-textLink-foreground));
+}
+
+.tree-icon img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+.tree-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tree-item[data-kind="group"] > .tree-row .tree-name {
+    font-weight: 500;
+}
+
+.tree-count {
+    margin-left: auto;
+    font-size: 0.8em;
+    color: var(--vscode-descriptionForeground);
+}
+
+/* While filtering: only matches, their ancestors (forced open) and their contents */
+.tree.filtering .tree-item:not(.f-show) {
+    display: none;
+}
+
+.tree.filtering .tree-item.f-ancestor > ul {
+    display: block;
+}
+
+.tree.filtering .tree-item.f-match > .tree-row .tree-name {
+    color: var(--vscode-list-highlightForeground, var(--vscode-textLink-foreground));
+}
+
+.folder-message {
+    padding: 16px;
+    color: var(--vscode-descriptionForeground);
+    font-style: italic;
+}
+
+@media (max-width: 1000px) {
+    .columns {
+        grid-template-columns: 1fr;
+    }
+
+    .folder-scroll {
+        min-height: 360px;
+    }
+}
+
+@media (max-width: 640px) {
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .action-button {
+        justify-content: center;
+    }
+
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-header {
+        flex-wrap: wrap;
+    }
+}

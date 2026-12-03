@@ -1,0 +1,10 @@
+.vscode/**
+.claude/**
+src/**
+out/test/**
+**/*.map
+**/*.ts
+tsconfig.json
+node_modules/**
+.gitignore
+images/**
