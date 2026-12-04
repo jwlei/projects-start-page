@@ -18,7 +18,7 @@ body {
 }
 
 .container {
-    max-width: var(--max-width, 1280px); /* projectLaunchpad.layout.maxWidth */
+    max-width: var(--max-width, 1280px); /* projectsStartPage.layout.maxWidth */
     width: 100%;
 }
 
@@ -187,7 +187,7 @@ select {
 
 .projects-grid {
     display: grid;
-    grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); /* --columns: projectLaunchpad.grid.columns */
+    grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); /* --columns: projectsStartPage.grid.columns */
     grid-auto-rows: minmax(96px, auto);
     gap: 12px; /* GRID_GAP in recents.js */
 }

@@ -1,5 +1,5 @@
 // Pure list logic for recent projects: search, sort, paging. No DOM, so it runs in the
-// webview (as window.LaunchpadList) and in Node tests (via require).
+// webview (as window.StartPageList) and in Node tests (via require).
 (function (root) {
     'use strict';
 
@@ -77,6 +77,6 @@
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     } else {
-        root.LaunchpadList = api;
+        root.StartPageList = api;
     }
 })(typeof window !== 'undefined' ? window : globalThis);

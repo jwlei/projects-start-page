@@ -2,8 +2,8 @@
 (function () {
     'use strict';
 
-    const L = window.LaunchpadList;
-    const app = window.Launchpad;
+    const L = window.StartPageList;
+    const app = window.StartPage;
     const { state } = app;
     const gridSize = L.parseGridSize(app.data.gridSize);
     const COLUMNS = gridSize.columns;
@@ -344,6 +344,6 @@
     render();
     if (gridSize.auto) {
         // welcome.js sends this on load and on resize, after it has sized the explorer
-        document.addEventListener('launchpad:layout', fitRows);
+        document.addEventListener('startpage:layout', fitRows);
     }
 })();

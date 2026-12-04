@@ -1,11 +1,11 @@
 // The mirror of the projects folder.
 //  - Group (only subfolders): click expands it, double-click opens it.
 //  - Project or subfolder: click opens it, its arrow expands it (children load on demand).
-//  - Middle-click / Ctrl+click opens in a new window (per projectLaunchpad.newWindowTriggers).
+//  - Middle-click / Ctrl+click opens in a new window (per projectsStartPage.newWindowTriggers).
 (function () {
     'use strict';
 
-    const app = window.Launchpad;
+    const app = window.StartPage;
     const { state } = app;
 
     const tree = document.querySelector('.tree');
@@ -131,7 +131,7 @@
     if (firstRow) { firstRow.tabIndex = 0; }
     scroller.scrollTop = state.scroll || 0;
 
-    document.addEventListener('launchpad:projects', () => updateMenuContexts());
+    document.addEventListener('startpage:projects', () => updateMenuContexts());
     scroller.addEventListener('scroll', () => { state.scroll = scroller.scrollTop; app.save(); }, { passive: true });
 
     tree.addEventListener('click', e => {

@@ -16,7 +16,7 @@ function make(relative: string, file?: string) {
 }
 
 before(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'launchpad-tree-'));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'startpage-tree-'));
     make('2_Games/ModA', 'mod.cs');          // group: only subfolders
     make('2_Games/ModB/.git');               // project via marker, no files
     make('app', 'package.json');             // project: has a file

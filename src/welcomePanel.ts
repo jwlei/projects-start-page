@@ -14,7 +14,7 @@ const SCRIPTS = ['recentList.js', 'welcome.js', 'recents.js', 'folderTree.js'];
 
 export class WelcomePanel {
     public static currentPanel: WelcomePanel | undefined;
-    public static readonly viewType = 'projectLaunchpad';
+    public static readonly viewType = 'projectsStartPage';
 
     private readonly _disposables: vscode.Disposable[] = [];
 
@@ -26,7 +26,7 @@ export class WelcomePanel {
         }
         const panel = vscode.window.createWebviewPanel(
             WelcomePanel.viewType,
-            'Launchpad',
+            'Start Page',
             column || vscode.ViewColumn.One,
             { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(extensionUri, 'media')] }
         );
@@ -114,7 +114,7 @@ export class WelcomePanel {
         const renderTree = treeRenderer(buildIconLookup(getConfiguredIcons()));
 
         const folderBody = !rootExists
-            ? `<p class="folder-message">${escapeHtml(root)} does not exist. Set <code>projectLaunchpad.projectsRoot</code> in settings.</p>`
+            ? `<p class="folder-message">${escapeHtml(root)} does not exist. Set <code>projectsStartPage.projectsRoot</code> in settings.</p>`
             : tree.length === 0
                 ? `<p class="folder-message">No folders in ${escapeHtml(root)} yet.</p>`
                 : `<ul class="tree" role="tree" aria-label="Folders in ${escapeHtml(root)}">${renderTree(tree)}</ul>
@@ -140,10 +140,10 @@ export class WelcomePanel {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource} data:; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
     <link href="${media('welcome.css')}" rel="stylesheet">
-    <title>Launchpad</title>
+    <title>Start Page</title>
 </head>
 <body data-vscode-context='{"preventDefaultContextMenuItems": true}'>
-    <button class="settings-button" data-action="openSettings" title="Launchpad settings" aria-label="Launchpad settings">${SETTINGS_SVG}</button>
+    <button class="settings-button" data-action="openSettings" title="Start page settings" aria-label="Start page settings">${SETTINGS_SVG}</button>
     <div class="container">
         ${headerHtml}
 
@@ -190,7 +190,7 @@ export class WelcomePanel {
             </section>
         </div>
     </div>
-    <script type="application/json" id="launchpad-data">${data}</script>
+    <script type="application/json" id="startpage-data">${data}</script>
     ${SCRIPTS.map(s => `<script nonce="${nonce}" src="${media(s)}"></script>`).join('\n    ')}
 </body>
 </html>`;

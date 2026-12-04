@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
-const REPO = 'https://github.com/jwlei/project-launchpad';
-const EXTENSION_ID = 'jwlei.project-launchpad';
+const REPO = 'https://github.com/jwlei/projects-start-page';
+const EXTENSION_ID = 'jwlei.projects-start-page';
 
 interface MenuItem extends vscode.QuickPickItem {
     run: () => Thenable<unknown>;
@@ -15,7 +15,7 @@ const FEEDBACK_ITEMS: MenuItem[] = [
     { label: '$(git-pull-request) Contribute', description: 'Open a pull request on GitHub', run: openUrl(`${REPO}/pulls`) }
 ];
 
-/** The gear on the Launchpad: settings first, then the ways to give feedback. */
+/** The gear on the start page: settings first, then the ways to give feedback. */
 export async function showSettingsMenu(): Promise<void> {
     const settings: MenuItem = {
         label: '$(settings-gear) Settings',
@@ -23,11 +23,11 @@ export async function showSettingsMenu(): Promise<void> {
         run: () => vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${EXTENSION_ID}`)
     };
     await pick([settings, { label: 'Feedback', kind: vscode.QuickPickItemKind.Separator, run: async () => undefined }, ...FEEDBACK_ITEMS],
-        'Project Launchpad');
+        'Projects Start Page');
 }
 
 export async function showFeedbackMenu(): Promise<void> {
-    await pick(FEEDBACK_ITEMS, 'Project Launchpad: Feedback');
+    await pick(FEEDBACK_ITEMS, 'Projects Start Page: Feedback');
 }
 
 async function pick(items: MenuItem[], title: string): Promise<void> {

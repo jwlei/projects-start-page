@@ -1,18 +1,19 @@
 {
-	"name": "project-launchpad",
-	"displayName": "Project Launchpad",
-	"description": "A start page for VS Code: your recent projects in a grid, plus a browsable mirror of your projects folder.",
+	"name": "projects-start-page",
+	"displayName": "Projects Start Page",
+	"description": "A start page and welcome screen for VS Code: your projects folder as a tree next to a searchable grid of recent projects. Made for people with lots of projects.",
 	"version": "0.1.0",
 	"publisher": "jwlei",
 	"license": "MIT",
+	"icon": "images/icon.png",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jwlei/project-launchpad"
+		"url": "https://github.com/jwlei/projects-start-page"
 	},
 	"bugs": {
-		"url": "https://github.com/jwlei/project-launchpad/issues"
+		"url": "https://github.com/jwlei/projects-start-page/issues"
 	},
-	"homepage": "https://github.com/jwlei/project-launchpad#readme",
+	"homepage": "https://github.com/jwlei/projects-start-page#readme",
 	"engines": {
 		"vscode": "^1.80.0"
 	},
@@ -20,11 +21,18 @@
 		"Other"
 	],
 	"keywords": [
-		"welcome",
 		"start page",
-		"projects",
-		"recent",
-		"dashboard"
+		"start screen",
+		"welcome",
+		"welcome page",
+		"splash",
+		"home",
+		"dashboard",
+		"new tab",
+		"recent projects",
+		"project manager",
+		"projects folder",
+		"launcher"
 	],
 	"activationEvents": [
 		"onStartupFinished"
@@ -33,148 +41,148 @@
 	"contributes": {
 		"commands": [
 			{
-				"command": "projectLaunchpad.show",
-				"title": "Show Launchpad",
-				"category": "Project Launchpad"
+				"command": "projectsStartPage.show",
+				"title": "Show Start Page",
+				"category": "Projects Start Page"
 			},
 			{
-				"command": "projectLaunchpad.feedback",
+				"command": "projectsStartPage.feedback",
 				"title": "Report an Issue or Suggest a Feature",
-				"category": "Project Launchpad"
+				"category": "Projects Start Page"
 			},
 			{
-				"command": "projectLaunchpad.newProject",
+				"command": "projectsStartPage.newProject",
 				"title": "New Project...",
-				"category": "Project Launchpad"
+				"category": "Projects Start Page"
 			},
 			{
-				"command": "projectLaunchpad.openInNewWindow",
+				"command": "projectsStartPage.openInNewWindow",
 				"title": "Open in New Window"
 			},
 			{
-				"command": "projectLaunchpad.revealInOS",
+				"command": "projectsStartPage.revealInOS",
 				"title": "Reveal in File Explorer"
 			},
 			{
-				"command": "projectLaunchpad.pin",
+				"command": "projectsStartPage.pin",
 				"title": "Pin to Top"
 			},
 			{
-				"command": "projectLaunchpad.unpin",
+				"command": "projectsStartPage.unpin",
 				"title": "Unpin"
 			},
 			{
-				"command": "projectLaunchpad.editNote",
+				"command": "projectsStartPage.editNote",
 				"title": "Edit Note and Colour..."
 			},
 			{
-				"command": "projectLaunchpad.setIcon",
+				"command": "projectsStartPage.setIcon",
 				"title": "Set Icon..."
 			},
 			{
-				"command": "projectLaunchpad.removeIcon",
+				"command": "projectsStartPage.removeIcon",
 				"title": "Remove Custom Icon"
 			},
 			{
-				"command": "projectLaunchpad.removeFromList",
+				"command": "projectsStartPage.removeFromList",
 				"title": "Remove from Recents"
 			}
 		],
 		"menus": {
 			"webview/context": [
 				{
-					"command": "projectLaunchpad.openInNewWindow",
-					"when": "webviewId == 'projectLaunchpad' && webviewSection == 'project'",
+					"command": "projectsStartPage.openInNewWindow",
+					"when": "webviewId == 'projectsStartPage' && webviewSection == 'project'",
 					"group": "1_open@1"
 				},
 				{
-					"command": "projectLaunchpad.revealInOS",
-					"when": "webviewId == 'projectLaunchpad' && webviewSection == 'project' && canReveal",
+					"command": "projectsStartPage.revealInOS",
+					"when": "webviewId == 'projectsStartPage' && webviewSection == 'project' && canReveal",
 					"group": "1_open@2"
 				},
 				{
-					"command": "projectLaunchpad.pin",
-					"when": "webviewId == 'projectLaunchpad' && webviewSection == 'project' && !pinned",
+					"command": "projectsStartPage.pin",
+					"when": "webviewId == 'projectsStartPage' && webviewSection == 'project' && !pinned",
 					"group": "2_organize@1"
 				},
 				{
-					"command": "projectLaunchpad.unpin",
-					"when": "webviewId == 'projectLaunchpad' && webviewSection == 'project' && pinned",
+					"command": "projectsStartPage.unpin",
+					"when": "webviewId == 'projectsStartPage' && webviewSection == 'project' && pinned",
 					"group": "2_organize@1"
 				},
 				{
-					"command": "projectLaunchpad.editNote",
-					"when": "webviewId == 'projectLaunchpad' && webviewSection == 'project'",
+					"command": "projectsStartPage.editNote",
+					"when": "webviewId == 'projectsStartPage' && webviewSection == 'project'",
 					"group": "2_organize@2"
 				},
 				{
-					"command": "projectLaunchpad.setIcon",
-					"when": "webviewId == 'projectLaunchpad' && webviewSection == 'project' && canSetIcon",
+					"command": "projectsStartPage.setIcon",
+					"when": "webviewId == 'projectsStartPage' && webviewSection == 'project' && canSetIcon",
 					"group": "3_icon@1"
 				},
 				{
-					"command": "projectLaunchpad.removeIcon",
-					"when": "webviewId == 'projectLaunchpad' && webviewSection == 'project' && hasCustomIcon",
+					"command": "projectsStartPage.removeIcon",
+					"when": "webviewId == 'projectsStartPage' && webviewSection == 'project' && hasCustomIcon",
 					"group": "3_icon@2"
 				},
 				{
-					"command": "projectLaunchpad.removeFromList",
-					"when": "webviewId == 'projectLaunchpad' && webviewSection == 'project' && inRecents",
+					"command": "projectsStartPage.removeFromList",
+					"when": "webviewId == 'projectsStartPage' && webviewSection == 'project' && inRecents",
 					"group": "4_remove@1"
 				}
 			],
 			"commandPalette": [
 				{
-					"command": "projectLaunchpad.openInNewWindow",
+					"command": "projectsStartPage.openInNewWindow",
 					"when": "false"
 				},
 				{
-					"command": "projectLaunchpad.revealInOS",
+					"command": "projectsStartPage.revealInOS",
 					"when": "false"
 				},
 				{
-					"command": "projectLaunchpad.pin",
+					"command": "projectsStartPage.pin",
 					"when": "false"
 				},
 				{
-					"command": "projectLaunchpad.unpin",
+					"command": "projectsStartPage.unpin",
 					"when": "false"
 				},
 				{
-					"command": "projectLaunchpad.editNote",
+					"command": "projectsStartPage.editNote",
 					"when": "false"
 				},
 				{
-					"command": "projectLaunchpad.setIcon",
+					"command": "projectsStartPage.setIcon",
 					"when": "false"
 				},
 				{
-					"command": "projectLaunchpad.removeIcon",
+					"command": "projectsStartPage.removeIcon",
 					"when": "false"
 				},
 				{
-					"command": "projectLaunchpad.removeFromList",
+					"command": "projectsStartPage.removeFromList",
 					"when": "false"
 				}
 			]
 		},
 		"configuration": {
-			"title": "Project Launchpad",
+			"title": "Projects Start Page",
 			"properties": {
-				"projectLaunchpad.projectsRoot": {
+				"projectsStartPage.projectsRoot": {
 					"type": "string",
 					"default": "",
-					"markdownDescription": "Folder mirrored in the left-hand column and used by **New Project**. Empty uses `#files.dialog.defaultPath#`, then your home folder.\n\nFound a bug or have an idea? [Open an issue](https://github.com/jwlei/project-launchpad/issues/new) or [contribute a pull request](https://github.com/jwlei/project-launchpad/pulls)."
+					"markdownDescription": "Folder mirrored in the left-hand column and used by **New Project**. Empty uses `#files.dialog.defaultPath#`, then your home folder.\n\nFound a bug or have an idea? [Open an issue](https://github.com/jwlei/projects-start-page/issues/new) or [contribute a pull request](https://github.com/jwlei/projects-start-page/pulls)."
 				},
-				"projectLaunchpad.projectIcons": {
+				"projectsStartPage.projectIcons": {
 					"type": "object",
 					"default": {},
 					"additionalProperties": {
 						"type": "string"
 					},
-					"markdownDescription": "Icon per project folder: an emoji/short text, or an image path (absolute or relative to the project). Easiest to set by right-clicking a project on the Launchpad. Without an entry, `icon.png`, `logo.svg`, `favicon.ico` and similar files in the project are used."
+					"markdownDescription": "Icon per project folder: an emoji/short text, or an image path (absolute or relative to the project). Easiest to set by right-clicking a project on the start page. Without an entry, `icon.png`, `logo.svg`, `favicon.ico` and similar files in the project are used."
 				},
-				"projectLaunchpad.newWindowTriggers": {
+				"projectsStartPage.newWindowTriggers": {
 					"type": "array",
 					"items": {
 						"type": "string",
@@ -194,16 +202,16 @@
 						"modifierClick",
 						"middleClick"
 					],
-					"markdownDescription": "Ways to open a project in a new window from the Launchpad. Shift+1-9 and the right-click menu always work."
+					"markdownDescription": "Ways to open a project in a new window from the start page. Shift+1-9 and the right-click menu always work."
 				},
-				"projectLaunchpad.grid.columns": {
+				"projectsStartPage.grid.columns": {
 					"type": "integer",
 					"default": 3,
 					"minimum": 1,
 					"maximum": 8,
 					"markdownDescription": "Columns in the recent projects grid."
 				},
-				"projectLaunchpad.grid.rows": {
+				"projectsStartPage.grid.rows": {
 					"type": "string",
 					"default": "auto",
 					"enum": [
@@ -224,23 +232,23 @@
 					"enumDescriptions": [
 						"As many rows as fit in the height of the projects folder; the cards stretch to fill it before a new page starts"
 					],
-					"markdownDescription": "Rows in the recent projects grid. `auto` fills the height of the projects folder (see `#projectLaunchpad.layout.maxHeight#`), so the number of projects per page follows the window size and `#projectLaunchpad.grid.columns#`. Keys 1-9 open the first nine cards on a page."
+					"markdownDescription": "Rows in the recent projects grid. `auto` fills the height of the projects folder (see `#projectsStartPage.layout.maxHeight#`), so the number of projects per page follows the window size and `#projectsStartPage.grid.columns#`. Keys 1-9 open the first nine cards on a page."
 				},
-				"projectLaunchpad.layout.maxWidth": {
+				"projectsStartPage.layout.maxWidth": {
 					"type": "string",
 					"default": "1280px",
 					"pattern": "^s*d+(.d+)?s*(px|%)?s*$",
 					"patternErrorMessage": "A size in pixels or percent, e.g. 1280px or 90%",
-					"markdownDescription": "Maximum width of the Launchpad: pixels (`1280px`) or a percentage of the window width (`90%`)."
+					"markdownDescription": "Maximum width of the start page: pixels (`1280px`) or a percentage of the window width (`90%`)."
 				},
-				"projectLaunchpad.layout.maxHeight": {
+				"projectsStartPage.layout.maxHeight": {
 					"type": "string",
 					"default": "720px",
 					"pattern": "^s*d+(.d+)?s*(px|%)?s*$",
 					"patternErrorMessage": "A size in pixels or percent, e.g. 720px or 80%",
 					"markdownDescription": "Maximum height of the projects folder: pixels (`720px`) or a percentage of the window height (`80%`). Below this it fills the free height of the window. An `auto` grid fills the same height."
 				},
-				"projectLaunchpad.layout.recentAlign": {
+				"projectsStartPage.layout.recentAlign": {
 					"type": "string",
 					"default": "center",
 					"enum": [
@@ -253,19 +261,19 @@
 						"Centre beside the projects folder",
 						"Line up with the bottom of the projects folder"
 					],
-					"markdownDescription": "Where Recent Projects sits beside the projects folder when it is shorter. Has no effect when `#projectLaunchpad.grid.rows#` is `auto`, since the two are then the same height."
+					"markdownDescription": "Where Recent Projects sits beside the projects folder when it is shorter. Has no effect when `#projectsStartPage.grid.rows#` is `auto`, since the two are then the same height."
 				},
-				"projectLaunchpad.header.show": {
+				"projectsStartPage.header.show": {
 					"type": "boolean",
 					"default": true,
-					"markdownDescription": "Show the heading and subheading at the top of the Launchpad."
+					"markdownDescription": "Show the heading and subheading at the top of the start page."
 				},
-				"projectLaunchpad.header.title": {
+				"projectsStartPage.header.title": {
 					"type": "string",
 					"default": "Welcome to VS Code",
 					"markdownDescription": "Heading text. Leave empty to hide just the heading."
 				},
-				"projectLaunchpad.header.subtitle": {
+				"projectsStartPage.header.subtitle": {
 					"type": "string",
 					"default": "Pick up a recent project, or find one in ${projectsRoot}",
 					"markdownDescription": "Subheading text. `${projectsRoot}` is replaced with your projects folder. Leave empty to hide just the subheading."

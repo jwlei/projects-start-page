@@ -4,7 +4,7 @@
     'use strict';
 
     const vscode = acquireVsCodeApi();
-    const data = JSON.parse(document.getElementById('launchpad-data').textContent);
+    const data = JSON.parse(document.getElementById('startpage-data').textContent);
 
     // Survives the webview being torn down when its tab is hidden
     const state = Object.assign(
@@ -50,10 +50,10 @@
         rootStyle.setProperty('--explorer-height', Math.round(Math.max(MIN_EXPLORER_HEIGHT, Math.min(cap, free))) + 'px');
 
         // recents.js fits its rows to the explorer once it has its new height
-        document.dispatchEvent(new CustomEvent('launchpad:layout'));
+        document.dispatchEvent(new CustomEvent('startpage:layout'));
     }
 
-    const Launchpad = {
+    const StartPage = {
         data,
         state,
         projects: data.projects,
@@ -69,8 +69,8 @@
 
         /** Recents.js calls this when fresh project data arrives; the tree listens for pin changes. */
         setProjects(projects) {
-            Launchpad.projects = projects;
-            document.dispatchEvent(new CustomEvent('launchpad:projects'));
+            StartPage.projects = projects;
+            document.dispatchEvent(new CustomEvent('startpage:projects'));
         }
     };
 
@@ -82,12 +82,12 @@
     });
 
     document.querySelectorAll('.action-button, .settings-button').forEach(button => {
-        button.addEventListener('click', () => Launchpad.post(button.dataset.action));
+        button.addEventListener('click', () => StartPage.post(button.dataset.action));
     });
 
-    window.Launchpad = Launchpad;
+    window.StartPage = StartPage;
 
-    // After the other scripts have run (they listen for launchpad:layout), and once per frame on resize
+    // After the other scripts have run (they listen for startpage:layout), and once per frame on resize
     document.addEventListener('DOMContentLoaded', fitExplorer);
     let pending = 0;
     window.addEventListener('resize', () => {

@@ -15,17 +15,17 @@ export function activate(context: vscode.ExtensionContext) {
         vscode.commands.registerCommand(id, (ctx?: ProjectContext) => ctx && run(ctx));
 
     context.subscriptions.push(
-        vscode.commands.registerCommand('projectLaunchpad.show', show),
-        vscode.commands.registerCommand('projectLaunchpad.newProject', () => actions.createNewProject()),
-        vscode.commands.registerCommand('projectLaunchpad.feedback', showFeedbackMenu),
-        onProject('projectLaunchpad.openInNewWindow', ctx => actions.open(ctx, true)),
-        onProject('projectLaunchpad.pin', ctx => actions.setPinned(ctx, true)),
-        onProject('projectLaunchpad.unpin', ctx => actions.setPinned(ctx, false)),
-        onProject('projectLaunchpad.editNote', ctx => actions.editNoteAndColor(ctx)),
-        onProject('projectLaunchpad.removeFromList', ctx => actions.remove(ctx)),
-        onProject('projectLaunchpad.revealInOS', ctx => actions.revealInOS(ctx)),
-        onProject('projectLaunchpad.setIcon', ctx => actions.setIcon(ctx)),
-        onProject('projectLaunchpad.removeIcon', ctx => actions.removeIcon(ctx)),
+        vscode.commands.registerCommand('projectsStartPage.show', show),
+        vscode.commands.registerCommand('projectsStartPage.newProject', () => actions.createNewProject()),
+        vscode.commands.registerCommand('projectsStartPage.feedback', showFeedbackMenu),
+        onProject('projectsStartPage.openInNewWindow', ctx => actions.open(ctx, true)),
+        onProject('projectsStartPage.pin', ctx => actions.setPinned(ctx, true)),
+        onProject('projectsStartPage.unpin', ctx => actions.setPinned(ctx, false)),
+        onProject('projectsStartPage.editNote', ctx => actions.editNoteAndColor(ctx)),
+        onProject('projectsStartPage.removeFromList', ctx => actions.remove(ctx)),
+        onProject('projectsStartPage.revealInOS', ctx => actions.revealInOS(ctx)),
+        onProject('projectsStartPage.setIcon', ctx => actions.setIcon(ctx)),
+        onProject('projectsStartPage.removeIcon', ctx => actions.removeIcon(ctx)),
 
         // Icons, root folder and new-window settings show up immediately, also when edited in settings.json
         vscode.workspace.onDidChangeConfiguration(e => {

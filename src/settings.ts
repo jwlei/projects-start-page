@@ -4,7 +4,7 @@ import * as path from 'path';
 import { pathKey } from './projectIcons';
 import { LayoutLength, parseLength } from './layoutLength';
 
-export const SECTION = 'projectLaunchpad';
+export const SECTION = 'projectsStartPage';
 
 export type NewWindowTrigger = 'button' | 'modifierClick' | 'middleClick';
 const ALL_TRIGGERS: NewWindowTrigger[] = ['button', 'modifierClick', 'middleClick'];

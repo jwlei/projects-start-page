@@ -17,8 +17,8 @@ export interface ProjectMeta {
     color?: string;
 }
 
-const META_KEY = 'launchpad.projects';
-const SORT_KEY = 'launchpad.sort';
+const META_KEY = 'startPage.projects';
+const SORT_KEY = 'startPage.sort';
 
 export class ProjectStore {
     constructor(private readonly state: vscode.Memento & { setKeysForSync?(keys: readonly string[]): void }) {
