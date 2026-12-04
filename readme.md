@@ -4,7 +4,7 @@
 
 VS Code's own welcome page lists a handful of recent folders. Launchpad opens when VS Code starts without a folder and gives you everything at once: your projects folder as a tree, and your recent projects as a searchable grid you can pin, tag and annotate.
 
-![Project Launchpad: the projects folder tree on the left, recent projects in a grid on the right](images/screenshot.png)
+![Project Launchpad: the projects folder tree on the left, recent projects in a grid on the right](images/launchpad-screenshot.png)
 
 ## Features
 
