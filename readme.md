@@ -4,9 +4,13 @@
 
 VS Code's own welcome page lists a handful of recent folders. The start page opens when VS Code starts without a folder and gives you everything at once: your projects folder as a tree, and your recent projects as a searchable grid you can pin, tag and annotate.
 
-| Out of the box | With pins, notes, colour tags and icons |
-|---|---|
-| ![Projects Start Page out of the box: the projects folder tree on the left, recent projects in a grid on the right](images/screenshot-plain.png) | ![Projects Start Page with pinned projects, notes, colour tags and custom icons](images/screenshot-customised.png) |
+**Out of the box**
+
+![Projects Start Page out of the box: the projects folder tree on the left, recent projects in a grid on the right](images/screenshot-plain.png)
+
+**With pins, notes, colour tags and icons**
+
+![Projects Start Page with pinned projects, notes, colour tags and custom icons](images/screenshot-customised.png)
 
 ## Features
 
