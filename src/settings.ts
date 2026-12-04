@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as os from 'os';
 import * as path from 'path';
 import { pathKey } from './projectIcons';
+import { LayoutLength, parseLength } from './layoutLength';
 
 export const SECTION = 'projectLaunchpad';
 
@@ -38,9 +39,12 @@ export async function updateConfiguredIcon(folderPath: string, icon: string | un
     await vscode.workspace.getConfiguration(SECTION).update('projectIcons', icons, vscode.ConfigurationTarget.Global);
 }
 
-/** Raw "columns x rows" value; the page parses and validates it (see parseGridSize). */
+/** "columns x rows" for the page, e.g. "3x4" or "3xauto"; the page parses it (see parseGridSize). */
 export function getGridSize(): string {
-    return vscode.workspace.getConfiguration(SECTION).get<string>('gridSize', '3x3');
+    const config = vscode.workspace.getConfiguration(SECTION);
+    const columns = config.get<number>('grid.columns', 3);
+    const rows = String(config.get<string | number>('grid.rows', 'auto'));
+    return `${columns}x${rows}`;
 }
 
 export interface HeaderSettings {
@@ -57,5 +61,24 @@ export function getHeaderSettings(projectsRoot: string): HeaderSettings {
         title: config.get<string>('header.title', 'Welcome to VS Code').trim(),
         subtitle: config.get<string>('header.subtitle', 'Pick up a recent project, or find one in ${projectsRoot}')
             .split('${projectsRoot}').join(projectsRoot).trim()
+    };
+}
+
+export type RecentAlign = 'top' | 'center' | 'bottom';
+
+export interface LayoutSettings {
+    maxWidth: LayoutLength;
+    maxHeight: LayoutLength;
+    recentAlign: RecentAlign;
+}
+
+/** Page width and explorer height limits (px or % of the window), and the recent column's alignment. */
+export function getLayoutSettings(): LayoutSettings {
+    const config = vscode.workspace.getConfiguration(SECTION);
+    const align = config.get<string>('layout.recentAlign', 'center');
+    return {
+        maxWidth: parseLength(config.get('layout.maxWidth'), { amount: 1280, unit: 'px' }, 800, 6000),
+        maxHeight: parseLength(config.get('layout.maxHeight'), { amount: 720, unit: 'px' }, 240, 4000),
+        recentAlign: align === 'top' || align === 'bottom' ? align : 'center'
     };
 }

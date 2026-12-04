@@ -196,11 +196,64 @@
 					],
 					"markdownDescription": "Ways to open a project in a new window from the Launchpad. Shift+1-9 and the right-click menu always work."
 				},
-				"projectLaunchpad.gridSize": {
+				"projectLaunchpad.grid.columns": {
+					"type": "integer",
+					"default": 3,
+					"minimum": 1,
+					"maximum": 8,
+					"markdownDescription": "Columns in the recent projects grid."
+				},
+				"projectLaunchpad.grid.rows": {
 					"type": "string",
-					"enum": ["2x3", "3x2", "3x3", "3x4", "3x6", "4x2", "4x3", "4x4", "5x3", "5x4"],
-					"default": "3x3",
-					"markdownDescription": "Recent projects per page, as **columns x rows**. Keys 1-9 open the first nine cards on a page."
+					"default": "auto",
+					"enum": [
+						"auto",
+						"1",
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"10",
+						"11",
+						"12"
+					],
+					"enumDescriptions": [
+						"As many rows as fit in the height of the projects folder; the cards stretch to fill it before a new page starts"
+					],
+					"markdownDescription": "Rows in the recent projects grid. `auto` fills the height of the projects folder (see `#projectLaunchpad.layout.maxHeight#`), so the number of projects per page follows the window size and `#projectLaunchpad.grid.columns#`. Keys 1-9 open the first nine cards on a page."
+				},
+				"projectLaunchpad.layout.maxWidth": {
+					"type": "string",
+					"default": "1280px",
+					"pattern": "^s*d+(.d+)?s*(px|%)?s*$",
+					"patternErrorMessage": "A size in pixels or percent, e.g. 1280px or 90%",
+					"markdownDescription": "Maximum width of the Launchpad: pixels (`1280px`) or a percentage of the window width (`90%`)."
+				},
+				"projectLaunchpad.layout.maxHeight": {
+					"type": "string",
+					"default": "720px",
+					"pattern": "^s*d+(.d+)?s*(px|%)?s*$",
+					"patternErrorMessage": "A size in pixels or percent, e.g. 720px or 80%",
+					"markdownDescription": "Maximum height of the projects folder: pixels (`720px`) or a percentage of the window height (`80%`). Below this it fills the free height of the window. An `auto` grid fills the same height."
+				},
+				"projectLaunchpad.layout.recentAlign": {
+					"type": "string",
+					"default": "center",
+					"enum": [
+						"top",
+						"center",
+						"bottom"
+					],
+					"enumDescriptions": [
+						"Line up with the top of the projects folder",
+						"Centre beside the projects folder",
+						"Line up with the bottom of the projects folder"
+					],
+					"markdownDescription": "Where Recent Projects sits beside the projects folder when it is shorter. Has no effect when `#projectLaunchpad.grid.rows#` is `auto`, since the two are then the same height."
 				},
 				"projectLaunchpad.header.show": {
 					"type": "boolean",

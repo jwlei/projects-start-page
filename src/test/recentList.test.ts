@@ -46,13 +46,13 @@ test('search covers every project, not only the first page', () => {
     assert.deepEqual(names(list.arrange(many, { query: 'p29' })), ['p29']);
 });
 
-test('pages hold nine projects and out-of-range pages clamp', () => {
+test('default pages hold twelve projects (3x4) and out-of-range pages clamp', () => {
     const many = Array.from({ length: 20 }, (_, i) => project(`p${i}`, i));
-    assert.equal(list.pageCount(20), 3);
+    assert.equal(list.pageCount(20), 2);
     assert.equal(list.pageCount(0), 1);
-    assert.equal(list.pageOf(many, 0).length, 9);
-    assert.equal(list.pageOf(many, 2).length, 2);
-    assert.deepEqual(names(list.pageOf(many, 99)), ['p18', 'p19']);
+    assert.equal(list.pageOf(many, 0).length, 12);
+    assert.equal(list.pageOf(many, 1).length, 8);
+    assert.deepEqual(names(list.pageOf(many, 99)).slice(-2), ['p18', 'p19']);
     assert.equal(list.clampPage(-3, 20), 0);
 });
 
@@ -64,10 +64,27 @@ test('page size follows the grid: a 4x4 grid pages by sixteen', () => {
     assert.equal(list.clampPage(5, 20, 16), 1);
 });
 
-test('grid size parses "columns x rows" and falls back to 3x3', () => {
-    assert.deepEqual(list.parseGridSize('3x6'), { columns: 3, rows: 6 });
-    assert.deepEqual(list.parseGridSize(' 4 X 4 '), { columns: 4, rows: 4 });
-    for (const bad of ['', 'big', '0x3', '3x0', '20x2', undefined]) {
-        assert.deepEqual(list.parseGridSize(bad), { columns: 3, rows: 3 }, String(bad));
+test('grid size parses "columns x rows" and falls back to 3x4', () => {
+    assert.deepEqual(list.parseGridSize('3x6'), { columns: 3, rows: 6, auto: false });
+    assert.deepEqual(list.parseGridSize(' 4 X 4 '), { columns: 4, rows: 4, auto: false });
+    for (const bad of ['', 'big', '0x3', '3x0', '20x2', 'autox3', undefined]) {
+        assert.deepEqual(list.parseGridSize(bad), { columns: 3, rows: 4, auto: false }, String(bad));
     }
+});
+
+test('"Nxauto" keeps the columns and marks the rows to be fitted', () => {
+    assert.deepEqual(list.parseGridSize('4xAuto'), { columns: 4, rows: 4, auto: true });
+});
+
+test('rows that fit: whole rows only, gaps between rows, kept within 1-12', () => {
+    assert.equal(list.rowsThatFit(720, 112, 12), 5);  // 5*112 + 4*12 = 608; a 6th needs 732
+    assert.equal(list.rowsThatFit(732, 112, 12), 6);  // exactly fits six
+    assert.equal(list.rowsThatFit(50, 112, 12), 1);
+    assert.equal(list.rowsThatFit(99999, 112, 12), 12);
+});
+
+test('after a page-size change the first card of the old page stays in view', () => {
+    assert.equal(list.pageAfterResize(2, 9, 12), 1);  // card 18 was first; page 1 (12-23) shows it
+    assert.equal(list.pageAfterResize(1, 12, 6), 2);  // card 12 -> page 2 (12-17)
+    assert.equal(list.pageAfterResize(0, 12, 3), 0);
 });

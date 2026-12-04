@@ -1,14 +1,20 @@
-// Recent projects: a configurable grid (3x3 by default) with search, sort, paging, pins, notes and keyboard control.
+// Recent projects: a configurable grid (3 columns, rows fitted to the height by default) with search, sort, paging, pins, notes and keyboard control.
 (function () {
     'use strict';
 
     const L = window.LaunchpadList;
     const app = window.Launchpad;
     const { state } = app;
-    const { columns: COLUMNS, rows: ROWS } = L.parseGridSize(app.data.gridSize);
-    const PER_PAGE = COLUMNS * ROWS;
+    const gridSize = L.parseGridSize(app.data.gridSize);
+    const COLUMNS = gridSize.columns;
+    let perPage = COLUMNS * gridSize.rows; // changes in "auto" mode as the window resizes
+
+    const MIN_CARD_HEIGHT = 112; // fits name, path, note and a row of badges
+    const GRID_GAP = 12;         // keep in step with .projects-grid gap in welcome.css
 
     const grid = document.querySelector('.projects-grid');
+    const recentSection = document.querySelector('.recent-projects');
+    const foldersSection = document.querySelector('.folders');
     // CSSOM, not a style attribute: the page's CSP blocks inline style attributes
     grid.style.setProperty('--columns', String(COLUMNS));
     const search = document.querySelector('.recent-search');
@@ -122,8 +128,8 @@
         const focusWasInGrid = grid.contains(document.activeElement);
 
         arranged = L.arrange(app.projects, { query: state.query, sort });
-        state.page = L.clampPage(state.page, arranged.length, PER_PAGE);
-        visible = L.pageOf(arranged, state.page, PER_PAGE);
+        state.page = L.clampPage(state.page, arranged.length, perPage);
+        visible = L.pageOf(arranged, state.page, perPage);
         grid.replaceChildren(...visible.map(card));
 
         const filtering = state.query.trim() !== '';
@@ -133,7 +139,7 @@
             ? `${arranged.length} of ${app.projects.length} projects`
             : `${arranged.length} project${arranged.length === 1 ? '' : 's'}`;
 
-        const pages = L.pageCount(arranged.length, PER_PAGE);
+        const pages = L.pageCount(arranged.length, perPage);
         pager.hidden = pages === 1;
         pagerLabel.textContent = `${state.page + 1} / ${pages}`;
         prevButton.disabled = state.page === 0;
@@ -162,7 +168,7 @@
     }
 
     function goToPage(page, focusIndex) {
-        const pages = L.pageCount(arranged.length, PER_PAGE);
+        const pages = L.pageCount(arranged.length, perPage);
         if (page < 0 || page >= pages) {
             return false;
         }
@@ -304,5 +310,40 @@
         }
     });
 
+    /**
+     * "Nxauto": as many rows as fit beside the explorer, stretched to fill its height exactly,
+     * so both columns end on the same line. When the columns stack (narrow window) there is
+     * nothing to match, so the grid falls back to its default rows.
+     */
+    function fitRows() {
+        const stacked = recentSection.offsetTop !== foldersSection.offsetTop;
+        let rows = gridSize.rows;
+        if (stacked) {
+            grid.classList.remove('fitted');
+            grid.style.removeProperty('height');
+        } else {
+            // Collapse the grid first: a tall grid stretches the shared row, and with it the
+            // explorer, which would then measure as tall as the grid instead of its own height.
+            grid.style.height = '0px';
+            const chrome = recentSection.getBoundingClientRect().height; // header and footer only
+            const height = foldersSection.getBoundingClientRect().height - chrome;
+            rows = L.rowsThatFit(height, MIN_CARD_HEIGHT, GRID_GAP);
+            grid.classList.add('fitted');
+            grid.style.height = `${Math.max(height, MIN_CARD_HEIGHT)}px`;
+        }
+        grid.style.setProperty('--rows', String(rows));
+
+        const next = COLUMNS * rows;
+        if (next !== perPage) {
+            state.page = L.pageAfterResize(state.page, perPage, next);
+            perPage = next;
+            render();
+        }
+    }
+
     render();
+    if (gridSize.auto) {
+        // welcome.js sends this on load and on resize, after it has sized the explorer
+        document.addEventListener('launchpad:layout', fitRows);
+    }
 })();

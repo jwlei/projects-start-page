@@ -9,7 +9,7 @@ VS Code's own welcome page lists a handful of recent folders. Launchpad opens wh
 ## Features
 
 - **Your projects folder as a tree.** Open anything in it, not only what you opened recently. Groups (folders that only hold other folders) expand; projects open with one click.
-- **Recent projects in a grid.** Choose the size: 3x3, 3x6, 4x4 and more.
+- **Recent projects in a grid.** By default the rows fill the height of the projects folder before a new page starts; you can also set a fixed number of columns and rows.
 - **Search** by name, location, note or remote host, across every recent project.
 - **Sort** by recently opened, name or location.
 - **Pin** projects to the top. Pins stay even after VS Code drops a project from its recent list.
@@ -61,7 +61,11 @@ The gear in the top right corner opens the settings and the feedback links.
 | Setting | Default | Description |
 |---|---|---|
 | `projectLaunchpad.projectsRoot` | `""` | Folder shown in the left column. Empty uses `files.dialog.defaultPath`, then your home folder. |
-| `projectLaunchpad.gridSize` | `"3x3"` | Recent projects per page, as columns x rows (for example `3x6` or `4x4`). |
+| `projectLaunchpad.grid.columns` | `3` | Columns in the recent projects grid. |
+| `projectLaunchpad.grid.rows` | `"auto"` | Rows in the grid: `auto` fills the height of the projects folder, or a fixed number from 1 to 12. |
+| `projectLaunchpad.layout.maxWidth` | `"1280px"` | Maximum page width: pixels (`1280px`) or percent of the window (`90%`). |
+| `projectLaunchpad.layout.maxHeight` | `"720px"` | Maximum height of the projects folder: pixels or percent of the window (`80%`). Below that it fills the free height of the window. |
+| `projectLaunchpad.layout.recentAlign` | `"center"` | Where a shorter Recent Projects column sits beside the projects folder: `top`, `center` or `bottom`. |
 | `projectLaunchpad.header.show` | `true` | Show the heading and subheading. |
 | `projectLaunchpad.header.title` | `"Welcome to VS Code"` | Heading text. Empty hides it. |
 | `projectLaunchpad.header.subtitle` | `"Pick up a recent project, or find one in ${projectsRoot}"` | Subheading text. `${projectsRoot}` becomes your projects folder. Empty hides it. |

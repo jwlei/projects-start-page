@@ -3,7 +3,8 @@
 (function (root) {
     'use strict';
 
-    const DEFAULT_PER_PAGE = 9; // the default 3x3 grid
+    const DEFAULT_GRID = { columns: 3, rows: 4 };
+    const DEFAULT_PER_PAGE = DEFAULT_GRID.columns * DEFAULT_GRID.rows;
 
     const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
@@ -47,17 +48,32 @@
         return list.slice(start, start + perPage);
     }
 
-    /** "4x3" -> 4 columns, 3 rows; anything unreadable falls back to 3x3. */
+    /**
+     * "4x3" -> 4 columns, 3 rows. "3xauto" -> 3 columns, rows fitted to the space later
+     * (rows holds the default until then). Anything unreadable falls back to 3x4.
+     */
     function parseGridSize(value) {
-        const match = /^\s*(\d+)\s*x\s*(\d+)\s*$/i.exec(String(value || ''));
+        const match = /^\s*(\d+)\s*x\s*(\d+|auto)\s*$/i.exec(String(value || ''));
         const columns = match ? Number(match[1]) : 0;
-        const rows = match ? Number(match[2]) : 0;
+        const auto = !!match && match[2].toLowerCase() === 'auto';
+        const rows = auto ? DEFAULT_GRID.rows : match ? Number(match[2]) : 0;
         return columns >= 1 && columns <= 8 && rows >= 1 && rows <= 12
-            ? { columns, rows }
-            : { columns: 3, rows: 3 };
+            ? { columns, rows, auto }
+            : { ...DEFAULT_GRID, auto: false };
     }
 
-    const api = { DEFAULT_PER_PAGE, matches, arrange, pageCount, clampPage, pageOf, parseGridSize };
+    /** How many rows of at least minRowHeight fit in height, with gap between rows; 1 to 12. */
+    function rowsThatFit(height, minRowHeight, gap) {
+        const rows = Math.floor((height + gap) / (minRowHeight + gap));
+        return Math.min(12, Math.max(1, rows || 1));
+    }
+
+    /** The page that still shows the first card of the old page after the page size changes. */
+    function pageAfterResize(page, oldPerPage, newPerPage) {
+        return Math.floor((page * oldPerPage) / newPerPage);
+    }
+
+    const api = { DEFAULT_PER_PAGE, matches, arrange, pageCount, clampPage, pageOf, parseGridSize, rowsThatFit, pageAfterResize };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     } else {

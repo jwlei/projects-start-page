@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import { getRecentEntries } from './recentProjects';
 import { FolderNode, isInside, listSubfolders, scanProjectsRoot } from './projectTree';
 import { buildIconLookup, pathKey, ResolvedIcon, resolveIcon } from './projectIcons';
-import { getConfiguredIcons, getGridSize, getHeaderSettings, getNewWindowTriggers, getProjectsRoot } from './settings';
+import { getConfiguredIcons, getGridSize, getHeaderSettings, getLayoutSettings, getNewWindowTriggers, getProjectsRoot } from './settings';
 import { ProjectActions, ProjectContext } from './commands';
 import { ProjectStore, SortMode } from './projectStore';
 import { buildProjectViews, ProjectView } from './projectViews';
@@ -130,7 +130,7 @@ export class WelcomePanel {
 
         // JSON inside <script type="application/json"> is data, not code; escaping "<" stops a
         // project name like "</script>" from ending the tag early.
-        const data = JSON.stringify({ projects, sort: this._store.getSort(), triggers: getNewWindowTriggers(), gridSize: getGridSize() })
+        const data = JSON.stringify({ projects, sort: this._store.getSort(), triggers: getNewWindowTriggers(), gridSize: getGridSize(), layout: getLayoutSettings() })
             .replace(/</g, '\\u003c');
 
         return `<!DOCTYPE html>
