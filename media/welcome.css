@@ -12,18 +12,29 @@ body {
     line-height: 1.5;
     min-height: 100vh;
     display: flex;
-    justify-content: center;
+    justify-content: var(--page-justify, center);
     align-items: center; /* centre the page vertically too; taller content just scrolls */
-    padding: 40px 24px;
+    padding: 40px var(--margin-right, 24px) 40px var(--margin-left, 24px); /* projectsStartPage.layout.marginLeft/Right */
 }
 
 .container {
     max-width: var(--max-width, 1280px); /* projectsStartPage.layout.maxWidth */
     width: 100%;
+    container-type: inline-size; /* see the @container rules at the end */
 }
 
 [hidden] {
     display: none !important;
+}
+
+/* Read by screen readers only, where a colour says the same on screen */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 /* Settings gear: faint until the pointer is near the top right corner */
@@ -113,7 +124,7 @@ body {
 
 .columns {
     display: grid;
-    grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr);
+    grid-template-columns: clamp(240px, 26.67%, 333px) minmax(0, 1fr); /* extra width goes to the cards */
     gap: 32px;
     align-items: stretch;
 }
@@ -185,6 +196,33 @@ select {
     min-width: 120px;
 }
 
+.filter-button {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--vscode-icon-foreground, var(--vscode-foreground));
+    cursor: pointer;
+}
+
+.filter-button:hover {
+    background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.2));
+}
+
+.filter-button[aria-pressed="true"] {
+    background: var(--vscode-inputOption-activeBackground, rgba(55, 148, 255, 0.3));
+    border-color: var(--vscode-inputOption-activeBorder, var(--vscode-focusBorder));
+    color: var(--vscode-inputOption-activeForeground, var(--vscode-foreground));
+}
+
+.filter-button:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+    outline-offset: 1px;
+}
+
 .projects-grid {
     display: grid;
     grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); /* --columns: projectsStartPage.grid.columns */
@@ -197,6 +235,11 @@ select {
 .projects-grid.fitted {
     grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr));
     grid-auto-rows: 0;
+}
+
+/* A fixed number of equal rows, at least as tall as the min-height recents.js gives the grid */
+.projects-grid.filled {
+    grid-template-rows: repeat(var(--rows, 7), minmax(96px, 1fr));
 }
 
 .project-card {
@@ -214,7 +257,18 @@ select {
     min-width: 0;
 }
 
-.project-card:hover {
+/* Open in a VS Code window right now */
+.project-card.is-open {
+    background: color-mix(in srgb, var(--vscode-focusBorder, #3794ff) 20%, var(--vscode-sideBar-background, var(--vscode-editor-background)));
+    border-color: var(--vscode-focusBorder, #3794ff);
+    border-left-color: var(--tag-color, var(--vscode-focusBorder, #3794ff));
+}
+
+.project-card.is-open:hover {
+    background: color-mix(in srgb, var(--vscode-focusBorder, #3794ff) 32%, var(--vscode-sideBar-background, var(--vscode-editor-background)));
+}
+
+.project-card:not(.is-open):hover {
     background: var(--vscode-list-hoverBackground);
     border-color: var(--vscode-focusBorder);
     border-left-color: var(--tag-color, var(--vscode-focusBorder));
@@ -249,12 +303,51 @@ select {
     opacity: 0.6;
 }
 
-.card-new-window {
+/* The number is a button that turns into a field for the position among the pins */
+button.card-key {
+    top: 2px;
+    right: 4px;
+    padding: 2px 4px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+button.card-key:hover:enabled {
+    opacity: 1;
+    background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.2));
+}
+
+.card-position {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    box-sizing: border-box;
+    width: 4.5ch;
+    padding: 1px 3px;
+    border: 1px solid var(--vscode-focusBorder);
+    border-radius: 3px;
+    outline: none;
+    background: var(--vscode-input-background);
+    color: var(--vscode-input-foreground);
+    font-family: inherit;
+    font-size: 0.85em;
+    text-align: right;
+}
+
+.card-buttons {
     position: absolute;
     bottom: 6px;
     right: 6px;
-    display: none;
-    padding: 3px;
+    display: flex;
+    gap: 2px;
+}
+
+.card-button {
+    display: flex;
+    padding: 4px;
     border: none;
     border-radius: 3px;
     background: transparent;
@@ -262,12 +355,52 @@ select {
     cursor: pointer;
 }
 
+.card-new-window {
+    display: none;
+}
+
+.card-move-earlier,
+.card-move-later {
+    visibility: hidden;
+}
+
+.project-card:hover .card-move-earlier,
+.project-card:hover .card-move-later,
+.project-card:focus-within .card-move-earlier,
+.project-card:focus-within .card-move-later {
+    visibility: visible;
+}
+
+.card-button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
 .project-card:hover .card-new-window,
 .project-card:focus-within .card-new-window {
     display: flex;
 }
 
-.card-new-window:hover {
+/* The pin button is always there: faint when not pinned, filled in the link colour when pinned */
+.card-pin {
+    opacity: 0.45;
+}
+
+.project-card:hover .card-pin,
+.card-pin:focus-visible,
+.is-pinned .card-pin {
+    opacity: 1;
+}
+
+.is-pinned .card-pin {
+    color: var(--vscode-textLink-foreground);
+}
+
+.is-pinned .card-pin path:first-child {
+    fill: currentColor;
+}
+
+.card-button:hover {
     background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.2));
 }
 
@@ -278,10 +411,15 @@ select {
     justify-content: center;
     width: 40px;
     height: 40px;
-    background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2));
+    /* projectsStartPage.iconBackground; unset ("auto") falls back to the theme */
+    background: var(--icon-background, var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2)));
     border-radius: 6px;
-    color: var(--vscode-symbolIcon-folderForeground, var(--vscode-icon-foreground, #dcb67a));
+    color: var(--icon-foreground, var(--vscode-symbolIcon-folderForeground, var(--vscode-icon-foreground, #dcb67a)));
     overflow: hidden;
+}
+
+.project-icon .icon-text {
+    color: var(--icon-foreground, var(--vscode-foreground));
 }
 
 .project-icon img {
@@ -314,12 +452,6 @@ select {
     padding-right: 12px;
 }
 
-.pin-mark {
-    display: flex;
-    flex-shrink: 0;
-    color: var(--vscode-textLink-foreground);
-}
-
 .project-name {
     font-weight: 500;
     color: var(--vscode-foreground);
@@ -346,6 +478,7 @@ select {
 }
 
 .badges {
+    padding-right: 20px; /* clear of the pin button */
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
@@ -367,6 +500,13 @@ select {
 .badge-remote {
     background: var(--vscode-statusBarItem-remoteBackground, var(--vscode-badge-background));
     color: var(--vscode-statusBarItem-remoteForeground, var(--vscode-badge-foreground));
+}
+
+.badge-open {
+    flex-shrink: 0; /* next to the name: a long name is cut, not the badge */
+    margin-left: 4px;
+    background: var(--vscode-button-background);
+    color: var(--vscode-button-foreground);
 }
 
 .badge-missing {
@@ -482,7 +622,16 @@ select {
     user-select: none;
 }
 
-.tree-row:hover {
+.tree-row.is-open {
+    background: color-mix(in srgb, var(--vscode-focusBorder, #3794ff) 25%, transparent);
+    box-shadow: inset 3px 0 0 var(--vscode-focusBorder, #3794ff);
+}
+
+.tree-row.is-open .tree-name {
+    font-weight: 600;
+}
+
+.tree-row:not(.is-open):hover {
     background: var(--vscode-list-hoverBackground);
 }
 
@@ -573,13 +722,14 @@ select {
     font-style: italic;
 }
 
-@media (max-width: 1000px) {
+/* The width of the page, not of the window: large margins or a small maxWidth narrow it too */
+@container (max-width: 950px) {
     .columns {
         grid-template-columns: 1fr;
     }
 }
 
-@media (max-width: 640px) {
+@container (max-width: 590px) {
     .actions {
         flex-direction: column;
         align-items: stretch;
