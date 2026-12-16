@@ -19,6 +19,12 @@ export function parseLength(raw: unknown, fallback: LayoutLength, minPx: number,
         : { amount: Math.round(Math.min(maxPx, Math.max(minPx, amount))), unit: 'px' };
 }
 
+/** Reads a side margin: pixels or a percentage; "auto" and anything unreadable give undefined. The page caps it at 40% of the window. */
+export function parseMargin(raw: unknown): LayoutLength | undefined {
+    const match = /^\s*(\d+(?:\.\d+)?)\s*(px|%)?\s*$/i.exec(String(raw ?? ''));
+    return match ? { amount: Number(match[1]), unit: match[2] === '%' ? '%' : 'px' } : undefined;
+}
+
 /** Pixels for a length; percentages are of the given window size. */
 export function toPixels(length: LayoutLength, windowSize: number): number {
     return length.unit === '%' ? (windowSize * length.amount) / 100 : length.amount;

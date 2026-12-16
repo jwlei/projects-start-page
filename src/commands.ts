@@ -31,7 +31,8 @@ export class ProjectActions {
     async open(ctx: ProjectContext, newWindow: boolean): Promise<void> {
         if (ctx.missing) {
             const choice = await vscode.window.showWarningMessage(
-                `${ctx.projectName ?? 'This project'} no longer exists on disk.`, 'Remove from Recents');
+                vscode.l10n.t('{0} no longer exists on disk.', ctx.projectName ?? vscode.l10n.t('This project')),
+                vscode.l10n.t('Remove from Recents'));
             if (choice) {
                 await this.remove(ctx);
             }
@@ -69,20 +70,20 @@ export class ProjectActions {
         const name = ctx.projectName ?? target.uri;
 
         const note = await vscode.window.showInputBox({
-            title: `Note for ${name} (1/2)`,
-            prompt: 'Short note shown on the card and included in search. Leave empty for none.',
+            title: vscode.l10n.t('Note for {0} (1/2)', name),
+            prompt: vscode.l10n.t('Short note shown on the card and included in search. Leave empty for none.'),
             value: current?.note ?? '',
-            validateInput: v => v.trim().length > 80 ? 'Keep it under 80 characters' : undefined
+            validateInput: v => v.trim().length > 80 ? vscode.l10n.t('Keep it under 80 characters') : undefined
         });
         if (note === undefined) {
             return; // Escape cancels the whole edit
         }
 
         const picked = await vscode.window.showQuickPick(
-            [{ label: 'No colour', color: undefined as string | undefined },
-             ...TAG_COLORS.map(c => ({ label: c[0].toUpperCase() + c.slice(1), color: c as string | undefined }))]
-                .map(item => ({ ...item, description: item.color === current?.color ? 'current' : undefined })),
-            { title: `Colour tag for ${name} (2/2)` }
+            [{ label: vscode.l10n.t('No colour'), color: undefined as string | undefined },
+             ...TAG_COLORS.map(c => ({ label: vscode.l10n.t(c[0].toUpperCase() + c.slice(1)), color: c as string | undefined }))]
+                .map(item => ({ ...item, description: item.color === current?.color ? vscode.l10n.t('current') : undefined })),
+            { title: vscode.l10n.t('Colour tag for {0} (2/2)', name) }
         );
 
         await this.store.update(target.uri, target.kind, {
@@ -110,11 +111,11 @@ export class ProjectActions {
     async createNewProject(): Promise<void> {
         const root = getProjectsRoot();
         const name = await vscode.window.showInputBox({
-            title: 'New Project',
-            prompt: `Creates a folder in ${root} and opens it. Use a slash to put it in a group, e.g. 1_Misc/my-tool`,
-            placeHolder: 'my-project',
-            validateInput: value => validateProjectName(value)
-                ?? (fs.existsSync(path.join(root, value.trim())) ? 'That folder already exists' : undefined)
+            title: vscode.l10n.t('New Project'),
+            prompt: vscode.l10n.t('Creates a folder in {0} and opens it. Use a slash to put it in a group, e.g. 1_Misc/my-tool', root),
+            placeHolder: vscode.l10n.t('my-project'),
+            validateInput: value => validateProjectName(value, (message, ...args) => vscode.l10n.t(message, ...args))
+                ?? (fs.existsSync(path.join(root, value.trim())) ? vscode.l10n.t('That folder already exists') : undefined)
         });
         if (name === undefined) {
             return;
@@ -129,22 +130,22 @@ export class ProjectActions {
         if (!folderPath) {
             return; // remote projects have no local folder to read an image from
         }
-        const title = `Icon for ${ctx.projectName ?? path.basename(folderPath)}`;
+        const title = vscode.l10n.t('Icon for {0}', ctx.projectName ?? path.basename(folderPath));
         const current = buildIconLookup(getConfiguredIcons()).get(pathKey(folderPath));
 
         const choice = await vscode.window.showQuickPick(
             [
-                { id: 'text', label: '$(smiley) Emoji or text', description: 'e.g. 🚀 or API' },
-                { id: 'image', label: '$(file-media) Image file...', description: IMAGE_EXTENSIONS.join(', ') }
+                { id: 'text', label: vscode.l10n.t('$(smiley) Emoji or text'), description: vscode.l10n.t('e.g. 🚀 or API') },
+                { id: 'image', label: vscode.l10n.t('$(file-media) Image file...'), description: IMAGE_EXTENSIONS.join(', ') }
             ],
             { title }
         );
         if (choice?.id === 'text') {
             const text = await vscode.window.showInputBox({
                 title,
-                prompt: 'An emoji or up to 4 characters. Win+. opens the emoji picker.',
+                prompt: vscode.l10n.t('An emoji or up to 4 characters. Win+. opens the emoji picker.'),
                 value: current && !isImagePath(current) ? current : '',
-                validateInput: v => [...v.trim()].length > 4 ? 'Keep it to an emoji or up to 4 characters' : undefined
+                validateInput: v => [...v.trim()].length > 4 ? vscode.l10n.t('Keep it to an emoji or up to 4 characters') : undefined
             });
             if (text?.trim()) {
                 await updateConfiguredIcon(folderPath, text.trim());
@@ -154,7 +155,7 @@ export class ProjectActions {
                 title,
                 defaultUri: vscode.Uri.file(folderPath),
                 canSelectMany: false,
-                filters: { Images: IMAGE_EXTENSIONS }
+                filters: { [vscode.l10n.t('Images')]: IMAGE_EXTENSIONS }
             });
             if (picked?.[0]) {
                 await updateConfiguredIcon(folderPath, toStoredImagePath(folderPath, picked[0].fsPath));

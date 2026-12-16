@@ -1,10 +1,11 @@
-// Recent projects: a configurable grid (3 columns, rows fitted to the height by default) with search, sort, paging, pins, notes and keyboard control.
+// Recent projects: a configurable grid (3 columns of 7 by default) with search, sort, paging, pins, notes and keyboard control.
 (function () {
     'use strict';
 
     const L = window.StartPageList;
     const app = window.StartPage;
     const { state } = app;
+    const messages = app.data.messages;
     const gridSize = L.parseGridSize(app.data.gridSize);
     const COLUMNS = gridSize.columns;
     let perPage = COLUMNS * gridSize.rows; // changes in "auto" mode as the window resizes
@@ -26,6 +27,7 @@
     const [prevButton, nextButton] = document.querySelectorAll('.pager-button');
 
     let sort = app.data.sort;
+    let filters = app.data.filters; // { hideMissing, pinnedOnly }, the projectsStartPage.recent.* settings
     let arranged = []; // all matches, in display order
     let visible = [];  // the current page; keys 1-9 address its first nine
     let lastFocusIndex = 0;
@@ -36,6 +38,11 @@
 
     search.value = state.query;
     sortSelect.value = sort;
+    const filterButtons = Array.from(document.querySelectorAll('.filter-button'));
+
+    function showFilters() {
+        filterButtons.forEach(button => button.setAttribute('aria-pressed', String(!!filters[button.dataset.filter])));
+    }
 
     /** The fields the extension needs to act on a project (see ProjectContext in commands.ts). */
     function contextOf(p) {
@@ -84,6 +91,7 @@
         const el = element('div', 'project-card');
         el.classList.toggle('is-missing', p.missing);
         el.classList.toggle('is-pinned', p.pinned);
+        el.classList.toggle('is-open', p.isOpen);
         if (p.color) { el.classList.add('color-' + p.color); }
         el.setAttribute('role', 'listitem');
         el.tabIndex = -1;
@@ -96,48 +104,57 @@
 
         const info = element('div', 'project-info');
         const nameRow = element('div', 'project-name-row');
-        if (p.pinned) {
-            const pin = element('span', 'pin-mark');
-            pin.innerHTML = PIN_SVG;
-            pin.title = 'Pinned';
-            nameRow.append(pin);
-        }
         nameRow.append(element('span', 'project-name', p.name));
+        if (p.isOpen) { nameRow.append(element('span', 'badge badge-open', messages.open)); }
         info.append(nameRow);
         info.append(element('div', 'project-path', p.location));
         if (p.note) { info.append(element('div', 'project-note', p.note)); }
 
         const badges = element('div', 'badges');
-        if (p.missing) { badges.append(element('span', 'badge badge-missing', 'Missing')); }
-        if (p.kind === 'workspace') { badges.append(element('span', 'badge', 'Workspace')); }
+        if (p.missing) { badges.append(element('span', 'badge badge-missing', messages.missing)); }
+        if (p.kind === 'workspace') { badges.append(element('span', 'badge', messages.workspace)); }
         if (p.remote) { badges.append(element('span', 'badge badge-remote', p.remote)); }
         if (badges.childElementCount) { info.append(badges); }
         el.append(info);
 
+        const buttons = element('div', 'card-buttons');
         if (app.showNewWindowButton && !p.missing) {
-            const button = element('button', 'card-new-window');
-            button.innerHTML = NEW_WINDOW_SVG;
-            button.title = 'Open in new window';
-            button.tabIndex = -1;
-            el.append(button);
+            buttons.append(cardButton('card-new-window', NEW_WINDOW_SVG, messages.openInNewWindow));
         }
+        const pin = cardButton('card-pin', PIN_SVG, p.pinned ? messages.unpin : messages.pin);
+        pin.setAttribute('aria-pressed', String(p.pinned));
+        buttons.append(pin);
+        el.append(buttons);
         return el;
+    }
+
+    function cardButton(className, svg, label) {
+        const button = element('button', 'card-button ' + className);
+        button.innerHTML = svg; // constant markup, no user data
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.tabIndex = -1; // until its card is the active one, see setActiveCard
+        return button;
     }
 
     function render() {
         const focusWasInGrid = grid.contains(document.activeElement);
 
-        arranged = L.arrange(app.projects, { query: state.query, sort });
+        arranged = L.arrange(app.projects, { query: state.query, sort, ...filters });
         state.page = L.clampPage(state.page, arranged.length, perPage);
         visible = L.pageOf(arranged, state.page, perPage);
+        const wasEmpty = grid.hidden;
         grid.replaceChildren(...visible.map(card));
+        grid.hidden = visible.length === 0; // its reserved height would push the message off the screen
 
-        const filtering = state.query.trim() !== '';
+        const searching = state.query.trim() !== '';
+        const filtering = searching || arranged.length < app.projects.length;
         empty.hidden = arranged.length > 0;
-        empty.textContent = app.projects.length === 0 ? 'No recent projects found' : 'No recent projects match your search';
+        empty.textContent = app.projects.length === 0 ? messages.noRecentProjects
+            : searching ? messages.noSearchResults : messages.allFiltered;
         count.textContent = filtering
-            ? `${arranged.length} of ${app.projects.length} projects`
-            : `${arranged.length} project${arranged.length === 1 ? '' : 's'}`;
+            ? messages.filteredProjects.replace('{0}', arranged.length).replace('{1}', app.projects.length)
+            : (arranged.length === 1 ? messages.projectSingular : messages.projectPlural).replace('{0}', arranged.length);
 
         const pages = L.pageCount(arranged.length, perPage);
         pager.hidden = pages === 1;
@@ -152,14 +169,24 @@
             target = cards[Math.min(lastFocusIndex, cards.length - 1)];
         }
         if (target) {
-            target.tabIndex = 0;
+            setActiveCard(target);
             if (focusWasInGrid) { target.focus(); }
         }
         app.save();
+        if (wasEmpty && !grid.hidden) { layoutRows(); } // not measured while hidden
     }
 
     function cardElements() {
         return Array.from(grid.querySelectorAll('.project-card'));
+    }
+
+    /** Only the active card and its buttons are in the Tab order. */
+    function setActiveCard(active) {
+        cardElements().forEach(cardEl => {
+            const tabIndex = cardEl === active ? 0 : -1;
+            cardEl.tabIndex = tabIndex;
+            cardEl.querySelectorAll('button').forEach(button => { button.tabIndex = tabIndex; });
+        });
     }
 
     function projectOf(el) {
@@ -205,6 +232,10 @@
     grid.addEventListener('click', e => {
         const p = projectOf(e.target);
         if (!p || e.detail > 1) { return; } // ignore the second click of a double-click
+        if (e.target.closest('.card-pin')) {
+            app.post('togglePin', { ctx: contextOf(p) });
+            return;
+        }
         open(p, !!e.target.closest('.card-new-window') || app.isNewWindowClick(e));
     });
     grid.addEventListener('auxclick', e => {
@@ -216,7 +247,7 @@
     grid.addEventListener('focusin', e => {
         const cardEl = e.target.closest('.project-card');
         if (!cardEl) { return; }
-        cardElements().forEach(c => { c.tabIndex = c === cardEl ? 0 : -1; });
+        setActiveCard(cardEl);
         state.focusUri = cardEl.dataset.uri;
         lastFocusIndex = cardElements().indexOf(cardEl);
         app.save();
@@ -226,6 +257,7 @@
     grid.addEventListener('keydown', e => {
         const p = projectOf(e.target);
         if (!p || e.altKey) { return; }
+        if (e.key === 'Enter' && e.target.closest('button')) { return; } // presses the button, not the card
         const index = visible.indexOf(p);
         const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 
@@ -298,14 +330,24 @@
         app.post('setSort', { sort });
         render();
     });
+    filterButtons.forEach(button => button.addEventListener('click', () => {
+        const filter = button.dataset.filter;
+        filters = { ...filters, [filter]: !filters[filter] };
+        state.page = 0;
+        showFilters();
+        app.post('setFilter', { filter, on: filters[filter] });
+        render();
+    }));
 
     prevButton.addEventListener('click', () => { state.page--; render(); });
     nextButton.addEventListener('click', () => { state.page++; render(); });
 
-    // Fresh data after pin/note/remove, without reloading the page
+    // Fresh data after pin/note/remove or a filter change, without reloading the page
     window.addEventListener('message', e => {
         if (e.data && e.data.type === 'projects') {
-            app.setProjects(e.data.projects);
+            filters = e.data.filters;
+            showFilters();
+            app.setProjects(e.data.projects, e.data.openKeys);
             render();
         }
     });
@@ -316,6 +358,7 @@
      * nothing to match, so the grid falls back to its default rows.
      */
     function fitRows() {
+        if (grid.hidden) { return; }
         const stacked = recentSection.offsetTop !== foldersSection.offsetTop;
         let rows = gridSize.rows;
         if (stacked) {
@@ -341,9 +384,33 @@
         }
     }
 
-    render();
-    if (gridSize.auto) {
-        // welcome.js sends this on load and on resize, after it has sized the explorer
-        document.addEventListener('startpage:layout', fitRows);
+    /**
+     * A fixed number of rows with layout.recentAlign "fill": the cards stretch to the explorer's
+     * height. Only a minimum, so on a low window the rows keep a readable height and the page scrolls.
+     */
+    function fillRows() {
+        if (grid.hidden) { return; }
+        const stacked = recentSection.offsetTop !== foldersSection.offsetTop;
+        grid.classList.toggle('filled', !stacked);
+        grid.style.removeProperty('min-height');
+        if (stacked) { return; }
+        grid.style.setProperty('--rows', String(gridSize.rows));
+        grid.style.height = '0px'; // collapsed while measuring, as in fitRows
+        const height = foldersSection.getBoundingClientRect().height - recentSection.getBoundingClientRect().height;
+        grid.style.removeProperty('height');
+        grid.style.minHeight = `${Math.max(0, height)}px`;
     }
+
+    function layoutRows() {
+        if (gridSize.auto) {
+            fitRows();
+        } else if (app.fillHeight) {
+            fillRows();
+        }
+    }
+
+    showFilters();
+    render();
+    // welcome.js sends this on load and on resize, after it has sized the explorer
+    document.addEventListener('startpage:layout', layoutRows);
 })();

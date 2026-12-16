@@ -1,7 +1,7 @@
 {
 	"name": "projects-start-page",
 	"displayName": "Projects Start Page",
-	"description": "A start page and welcome screen for VS Code: your projects folder as a tree next to a searchable grid of recent projects. Made for people with lots of projects.",
+	"description": "%extension.description%",
 	"version": "0.1.0",
 	"publisher": "jwlei",
 	"license": "MIT",
@@ -35,57 +35,62 @@
 		"launcher"
 	],
 	"activationEvents": [
-		"onStartupFinished"
+		"*"
+	],
+	"extensionKind": [
+		"ui",
+		"workspace"
 	],
 	"main": "./out/extension.js",
+	"l10n": "./l10n",
 	"contributes": {
 		"commands": [
 			{
 				"command": "projectsStartPage.show",
-				"title": "Show Start Page",
-				"category": "Projects Start Page"
+				"title": "%command.show%",
+				"category": "%extension.name%"
 			},
 			{
 				"command": "projectsStartPage.feedback",
-				"title": "Report an Issue or Suggest a Feature",
-				"category": "Projects Start Page"
+				"title": "%command.feedback%",
+				"category": "%extension.name%"
 			},
 			{
 				"command": "projectsStartPage.newProject",
-				"title": "New Project...",
-				"category": "Projects Start Page"
+				"title": "%command.newProject%",
+				"category": "%extension.name%"
 			},
 			{
 				"command": "projectsStartPage.openInNewWindow",
-				"title": "Open in New Window"
+				"title": "%command.openNewWindow%"
 			},
 			{
 				"command": "projectsStartPage.revealInOS",
-				"title": "Reveal in File Explorer"
+				"title": "%command.reveal%"
 			},
 			{
 				"command": "projectsStartPage.pin",
-				"title": "Pin to Top"
+				"title": "%command.pin%"
 			},
 			{
 				"command": "projectsStartPage.unpin",
-				"title": "Unpin"
+				"title": "%command.unpin%"
 			},
 			{
 				"command": "projectsStartPage.editNote",
-				"title": "Edit Note and Colour..."
+				"title": "%command.editNote%"
 			},
 			{
 				"command": "projectsStartPage.setIcon",
-				"title": "Set Icon..."
+				"title": "%command.setIcon%"
 			},
 			{
 				"command": "projectsStartPage.removeIcon",
-				"title": "Remove Custom Icon"
+				"title": "%command.removeIcon%"
 			},
 			{
 				"command": "projectsStartPage.removeFromList",
-				"title": "Remove from Recents"
+				"title": "%command.removeRecents%"
 			}
 		],
 		"menus": {
@@ -167,12 +172,12 @@
 			]
 		},
 		"configuration": {
-			"title": "Projects Start Page",
+			"title": "%extension.name%",
 			"properties": {
 				"projectsStartPage.projectsRoot": {
 					"type": "string",
 					"default": "",
-					"markdownDescription": "Folder mirrored in the left-hand column and used by **New Project**. Empty uses `#files.dialog.defaultPath#`, then your home folder.\n\nFound a bug or have an idea? [Open an issue](https://github.com/jwlei/projects-start-page/issues/new) or [contribute a pull request](https://github.com/jwlei/projects-start-page/pulls)."
+					"markdownDescription": "%setting.projectsRoot%"
 				},
 				"projectsStartPage.projectIcons": {
 					"type": "object",
@@ -180,7 +185,14 @@
 					"additionalProperties": {
 						"type": "string"
 					},
-					"markdownDescription": "Icon per project folder: an emoji/short text, or an image path (absolute or relative to the project). Easiest to set by right-clicking a project on the start page. Without an entry, `icon.png`, `logo.svg`, `favicon.ico` and similar files in the project are used."
+					"markdownDescription": "%setting.projectIcons%"
+				},
+				"projectsStartPage.iconBackground": {
+					"type": "string",
+					"default": "#ffffff",
+					"pattern": "^\\s*(auto|#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})\\s*$",
+					"patternErrorMessage": "%setting.iconBackgroundError%",
+					"markdownDescription": "%setting.iconBackground%"
 				},
 				"projectsStartPage.newWindowTriggers": {
 					"type": "array",
@@ -192,9 +204,9 @@
 							"middleClick"
 						],
 						"enumDescriptions": [
-							"A small button on each recent project card",
-							"Ctrl+click (Cmd+click on macOS)",
-							"Middle mouse button click"
+							"%setting.newWindow.button%",
+							"%setting.newWindow.modifier%",
+							"%setting.newWindow.middle%"
 						]
 					},
 					"uniqueItems": true,
@@ -202,18 +214,30 @@
 						"modifierClick",
 						"middleClick"
 					],
-					"markdownDescription": "Ways to open a project in a new window from the start page. Shift+1-9 and the right-click menu always work."
+					"markdownDescription": "%setting.newWindowTriggers%"
+				},
+				"projectsStartPage.recent.hideMissing": {
+					"type": "boolean",
+					"default": false,
+					"scope": "application",
+					"markdownDescription": "%setting.recent.hideMissing%"
+				},
+				"projectsStartPage.recent.pinnedOnly": {
+					"type": "boolean",
+					"default": false,
+					"scope": "application",
+					"markdownDescription": "%setting.recent.pinnedOnly%"
 				},
 				"projectsStartPage.grid.columns": {
 					"type": "integer",
 					"default": 3,
 					"minimum": 1,
 					"maximum": 8,
-					"markdownDescription": "Columns in the recent projects grid."
+					"markdownDescription": "%setting.grid.columns%"
 				},
 				"projectsStartPage.grid.rows": {
 					"type": "string",
-					"default": "auto",
+					"default": "7",
 					"enum": [
 						"auto",
 						"1",
@@ -230,53 +254,69 @@
 						"12"
 					],
 					"enumDescriptions": [
-						"As many rows as fit in the height of the projects folder; the cards stretch to fill it before a new page starts"
+						"%setting.grid.rows.auto%"
 					],
-					"markdownDescription": "Rows in the recent projects grid. `auto` fills the height of the projects folder (see `#projectsStartPage.layout.maxHeight#`), so the number of projects per page follows the window size and `#projectsStartPage.grid.columns#`. Keys 1-9 open the first nine cards on a page."
+					"markdownDescription": "%setting.grid.rows%"
 				},
 				"projectsStartPage.layout.maxWidth": {
 					"type": "string",
 					"default": "1280px",
-					"pattern": "^s*d+(.d+)?s*(px|%)?s*$",
-					"patternErrorMessage": "A size in pixels or percent, e.g. 1280px or 90%",
-					"markdownDescription": "Maximum width of the start page: pixels (`1280px`) or a percentage of the window width (`90%`)."
+					"pattern": "^\\s*\\d+(\\.\\d+)?\\s*(px|%)?\\s*$",
+					"patternErrorMessage": "%setting.layout.widthError%",
+					"markdownDescription": "%setting.layout.maxWidth%"
+				},
+				"projectsStartPage.layout.marginLeft": {
+					"type": "string",
+					"default": "auto",
+					"pattern": "^\\s*(auto|\\d+(\\.\\d+)?\\s*(px|%)?)\\s*$",
+					"patternErrorMessage": "%setting.layout.marginError%",
+					"markdownDescription": "%setting.layout.marginLeft%"
+				},
+				"projectsStartPage.layout.marginRight": {
+					"type": "string",
+					"default": "auto",
+					"pattern": "^\\s*(auto|\\d+(\\.\\d+)?\\s*(px|%)?)\\s*$",
+					"patternErrorMessage": "%setting.layout.marginError%",
+					"markdownDescription": "%setting.layout.marginRight%"
 				},
 				"projectsStartPage.layout.maxHeight": {
 					"type": "string",
 					"default": "720px",
-					"pattern": "^s*d+(.d+)?s*(px|%)?s*$",
-					"patternErrorMessage": "A size in pixels or percent, e.g. 720px or 80%",
-					"markdownDescription": "Maximum height of the projects folder: pixels (`720px`) or a percentage of the window height (`80%`). Below this it fills the free height of the window. An `auto` grid fills the same height."
+					"pattern": "^\\s*\\d+(\\.\\d+)?\\s*(px|%)?\\s*$",
+					"patternErrorMessage": "%setting.layout.heightError%",
+					"markdownDescription": "%setting.layout.maxHeight%"
 				},
 				"projectsStartPage.layout.recentAlign": {
 					"type": "string",
-					"default": "center",
+					"default": "fill",
 					"enum": [
+						"fill",
 						"top",
 						"center",
 						"bottom"
 					],
 					"enumDescriptions": [
-						"Line up with the top of the projects folder",
-						"Centre beside the projects folder",
-						"Line up with the bottom of the projects folder"
+						"%setting.layout.align.fill%",
+						"%setting.layout.align.top%",
+						"%setting.layout.align.center%",
+						"%setting.layout.align.bottom%"
 					],
-					"markdownDescription": "Where Recent Projects sits beside the projects folder when it is shorter. Has no effect when `#projectsStartPage.grid.rows#` is `auto`, since the two are then the same height."
+					"markdownDescription": "%setting.layout.recentAlign%"
 				},
 				"projectsStartPage.header.show": {
 					"type": "boolean",
 					"default": true,
-					"markdownDescription": "Show the heading and subheading at the top of the start page."
+					"markdownDescription": "%setting.header.show%"
 				},
 				"projectsStartPage.header.title": {
 					"type": "string",
-					"default": "Welcome to VS Code",
-					"markdownDescription": "Heading text. Leave empty to hide just the heading."
+					"default": "%setting.header.titleDefault%",
+					"markdownDescription": "%setting.header.title%"
 				},
 				"projectsStartPage.header.subtitle": {
 					"type": "string",
-					"default": "Pick up a recent project, or find one in ${projectsRoot}",
-					"markdownDescription": "Subheading text. `${projectsRoot}` is replaced with your projects folder. Leave empty to hide just the subheading."
+					"default": "%setting.header.subtitleDefault%",
+					"markdownDescription": "%setting.header.subtitle%"
 				}
 			}
 		}

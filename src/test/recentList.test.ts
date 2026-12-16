@@ -41,6 +41,20 @@ test('search matches name, location, note and remote label; every word must matc
     assert.deepEqual(names(list.arrange(projects, { query: 'ALPHA' })), ['Alpha']);
 });
 
+test('filters hide missing projects (never pinned ones) and keep only pinned ones, alone or with a search', () => {
+    const some = [
+        project('here', 0),
+        project('gone', 1, { missing: true }),
+        project('kept', 2, { pinned: true }),
+        project('kept-gone', 3, { pinned: true, missing: true })
+    ];
+    assert.deepEqual(names(list.arrange(some, {})), ['kept', 'kept-gone', 'here', 'gone']);
+    assert.deepEqual(names(list.arrange(some, { hideMissing: true })), ['kept', 'kept-gone', 'here']);
+    assert.deepEqual(names(list.arrange(some, { pinnedOnly: true })), ['kept', 'kept-gone']);
+    assert.deepEqual(names(list.arrange(some, { hideMissing: true, pinnedOnly: true })), ['kept', 'kept-gone']);
+    assert.deepEqual(names(list.arrange(some, { pinnedOnly: true, query: 'gone' })), ['kept-gone']);
+});
+
 test('search covers every project, not only the first page', () => {
     const many = Array.from({ length: 30 }, (_, i) => project(`p${i}`, i));
     assert.deepEqual(names(list.arrange(many, { query: 'p29' })), ['p29']);

@@ -35,10 +35,13 @@
         app.post('open', { ctx: contextOf(li), newWindow });
     }
 
-    /** Right-click menu context; refreshed when pins change so Pin/Unpin shows the right one. */
-    function updateMenuContexts(items) {
+    /** Open-project highlight and right-click menu context; refreshed when pins or windows change. */
+    function updateRows(items) {
         const pinned = new Set(app.projects.filter(p => p.pinned).map(p => p.uri));
         for (const li of items || allItems()) {
+            const isOpen = app.openKeys.has(li.dataset.key);
+            rowOf(li).classList.toggle('is-open', isOpen);
+            rowOf(li).querySelector('.tree-open').textContent = isOpen ? app.data.messages.open : '';
             rowOf(li).setAttribute('data-vscode-context', JSON.stringify(Object.assign({
                 webviewSection: 'project',
                 pinned: pinned.has(li.dataset.uri),
@@ -117,7 +120,7 @@
             rowOf(li).querySelector('.chevron').replaceChildren();
         }
         const added = Array.from(list.querySelectorAll('li.tree-item'));
-        updateMenuContexts(added);
+        updateRows(added);
         restoreExpanded(added);
         if (state.filter) { applyFilter(state.filter); }
     });
@@ -126,12 +129,12 @@
     restoreExpanded(allItems());
     filterInput.value = state.filter || '';
     applyFilter(filterInput.value);
-    updateMenuContexts();
+    updateRows();
     const firstRow = tree.querySelector('.tree-row');
     if (firstRow) { firstRow.tabIndex = 0; }
     scroller.scrollTop = state.scroll || 0;
 
-    document.addEventListener('startpage:projects', () => updateMenuContexts());
+    document.addEventListener('startpage:projects', () => updateRows());
     scroller.addEventListener('scroll', () => { state.scroll = scroller.scrollTop; app.save(); }, { passive: true });
 
     tree.addEventListener('click', e => {

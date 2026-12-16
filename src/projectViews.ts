@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { RecentEntry } from './recentProjects';
 import { ProjectKind, ProjectMeta } from './projectStore';
+import { uriKey } from './openWindows';
 import { describeProject } from './projectLabels';
 import { pathKey, ResolvedIcon, resolveIcon } from './projectIcons';
 
@@ -17,6 +18,8 @@ export interface ProjectView {
     folderPath?: string;
     missing: boolean;
     pinned: boolean;
+    /** Open in some VS Code window right now. */
+    isOpen: boolean;
     note?: string;
     color?: string;
     /** Position in VS Code's recent list; pinned projects VS Code has forgotten sort after it. */
@@ -28,15 +31,16 @@ export interface ProjectView {
 export function buildProjectViews(
     entries: RecentEntry[],
     metas: Record<string, ProjectMeta>,
-    icons: Map<string, string>
+    icons: Map<string, string>,
+    openKeys: Set<string>
 ): ProjectView[] {
-    const views = entries.map((entry, index) => toView(entry.uri, entry.kind, index, metas, icons));
+    const views = entries.map((entry, index) => toView(entry.uri, entry.kind, index, metas, icons, openKeys));
 
     const listed = new Set(views.map(v => v.uri));
     let extra = entries.length;
     for (const meta of Object.values(metas)) {
         if (meta.pinned && !listed.has(meta.uri)) {
-            views.push(toView(vscode.Uri.parse(meta.uri), meta.kind, extra++, metas, icons));
+            views.push(toView(vscode.Uri.parse(meta.uri), meta.kind, extra++, metas, icons, openKeys));
         }
     }
     return views;
@@ -47,7 +51,8 @@ function toView(
     kind: ProjectKind,
     recency: number,
     metas: Record<string, ProjectMeta>,
-    icons: Map<string, string>
+    icons: Map<string, string>,
+    openKeys: Set<string>
 ): ProjectView {
     const id = uri.toString();
     const meta = metas[id];
@@ -65,6 +70,7 @@ function toView(
         folderPath,
         missing,
         pinned: meta?.pinned === true,
+        isOpen: openKeys.has(uriKey(id)),
         note: meta?.note,
         color: meta?.color,
         recency,
