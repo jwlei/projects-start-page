@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The start page, menus, prompts, commands and settings can be translated and follow VS Code's display language. English stays the default.
+- French translation, including the readme.
+
 ## 0.1.0
 
 First release.

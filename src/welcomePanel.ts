@@ -26,7 +26,7 @@ export class WelcomePanel {
         }
         const panel = vscode.window.createWebviewPanel(
             WelcomePanel.viewType,
-            'Start Page',
+            vscode.l10n.t('Start Page'),
             column || vscode.ViewColumn.One,
             { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(extensionUri, 'media')] }
         );
@@ -114,11 +114,11 @@ export class WelcomePanel {
         const renderTree = treeRenderer(buildIconLookup(getConfiguredIcons()));
 
         const folderBody = !rootExists
-            ? `<p class="folder-message">${escapeHtml(root)} does not exist. Set <code>projectsStartPage.projectsRoot</code> in settings.</p>`
+            ? `<p class="folder-message">${escapeHtml(vscode.l10n.t('{0} does not exist. Set projectsStartPage.projectsRoot in settings.', root))}</p>`
             : tree.length === 0
-                ? `<p class="folder-message">No folders in ${escapeHtml(root)} yet.</p>`
-                : `<ul class="tree" role="tree" aria-label="Folders in ${escapeHtml(root)}">${renderTree(tree)}</ul>
-                   <p class="folder-message folder-empty" hidden>No folders match</p>`;
+                ? `<p class="folder-message">${escapeHtml(vscode.l10n.t('No folders in {0} yet.', root))}</p>`
+                : `<ul class="tree" role="tree" aria-label="${escapeHtml(vscode.l10n.t('Folders in {0}', root))}">${renderTree(tree)}</ul>
+                   <p class="folder-message folder-empty" hidden>${escapeHtml(vscode.l10n.t('No folders match'))}</p>`;
 
         const header = getHeaderSettings(root);
         const headerHtml = header.show && (header.title || header.subtitle)
@@ -130,61 +130,81 @@ export class WelcomePanel {
 
         // JSON inside <script type="application/json"> is data, not code; escaping "<" stops a
         // project name like "</script>" from ending the tag early.
-        const data = JSON.stringify({ projects, sort: this._store.getSort(), triggers: getNewWindowTriggers(), gridSize: getGridSize(), layout: getLayoutSettings() })
+        const data = JSON.stringify({
+            projects,
+            sort: this._store.getSort(),
+            triggers: getNewWindowTriggers(),
+            gridSize: getGridSize(),
+            layout: getLayoutSettings(),
+            messages: {
+                pinned: vscode.l10n.t('Pinned'),
+                missing: vscode.l10n.t('Missing'),
+                workspace: vscode.l10n.t('Workspace'),
+                openInNewWindow: vscode.l10n.t('Open in new window'),
+                noRecentProjects: vscode.l10n.t('No recent projects found'),
+                noSearchResults: vscode.l10n.t('No recent projects match your search'),
+                projectSingular: vscode.l10n.t('{0} project'),
+                projectPlural: vscode.l10n.t('{0} projects'),
+                filteredProjects: vscode.l10n.t('{0} of {1} projects')
+            }
+        })
             .replace(/</g, '\\u003c');
 
+        // Without a translation for VS Code's language the texts are the English defaults
+        const language = vscode.l10n.bundle ? vscode.env.language : 'en';
+
         return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${escapeHtml(language)}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource} data:; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
     <link href="${media('welcome.css')}" rel="stylesheet">
-    <title>Start Page</title>
+    <title>${escapeHtml(vscode.l10n.t('Start Page'))}</title>
 </head>
 <body data-vscode-context='{"preventDefaultContextMenuItems": true}'>
-    <button class="settings-button" data-action="openSettings" title="Start page settings" aria-label="Start page settings">${SETTINGS_SVG}</button>
+    <button class="settings-button" data-action="openSettings" title="${escapeHtml(vscode.l10n.t('Start page settings'))}" aria-label="${escapeHtml(vscode.l10n.t('Start page settings'))}">${SETTINGS_SVG}</button>
     <div class="container">
         ${headerHtml}
 
         <section class="actions">
-            <button class="action-button" data-action="newProject">${NEW_PROJECT_SVG} New Project</button>
-            <button class="action-button" data-action="newFile">${NEW_FILE_SVG} New File</button>
-            <button class="action-button" data-action="openFolder">${OPEN_FOLDER_SVG} Open Folder</button>
-            <button class="action-button" data-action="cloneRepo">${CLONE_SVG} Clone Repository</button>
+            <button class="action-button" data-action="newProject">${NEW_PROJECT_SVG} ${escapeHtml(vscode.l10n.t('New Project'))}</button>
+            <button class="action-button" data-action="newFile">${NEW_FILE_SVG} ${escapeHtml(vscode.l10n.t('New File'))}</button>
+            <button class="action-button" data-action="openFolder">${OPEN_FOLDER_SVG} ${escapeHtml(vscode.l10n.t('Open Folder'))}</button>
+            <button class="action-button" data-action="cloneRepo">${CLONE_SVG} ${escapeHtml(vscode.l10n.t('Clone Repository'))}</button>
         </section>
 
         <div class="columns">
             <section class="folders">
                 <div class="section-header">
-                    <h2>Projects</h2>
+                    <h2>${escapeHtml(vscode.l10n.t('Projects'))}</h2>
                     <span class="folders-root" title="${escapeHtml(root)}">${escapeHtml(root)}</span>
                 </div>
-                <input class="folder-filter" type="text" placeholder="Type to filter folders" spellcheck="false" aria-label="Filter folders"${rootExists ? '' : ' disabled'}>
+                <input class="folder-filter" type="text" placeholder="${escapeHtml(vscode.l10n.t('Type to filter folders'))}" spellcheck="false" aria-label="${escapeHtml(vscode.l10n.t('Filter folders'))}"${rootExists ? '' : ' disabled'}>
                 <div class="folder-scroll"><div class="folder-scroll-inner">${folderBody}</div></div>
             </section>
 
             <section class="recent-projects">
                 <div class="section-header">
-                    <h2>Recent Projects</h2>
+                    <h2>${escapeHtml(vscode.l10n.t('Recent Projects'))}</h2>
                     <div class="recent-tools">
-                        <input class="recent-search" type="text" placeholder="Search name, location or note  ( / )" spellcheck="false" aria-label="Search recent projects">
-                        <select class="recent-sort" aria-label="Sort recent projects">
-                            <option value="recent">Recently opened</option>
-                            <option value="name-asc">Name A-Z</option>
-                            <option value="name-desc">Name Z-A</option>
-                            <option value="location">Location</option>
+                        <input class="recent-search" type="text" placeholder="${escapeHtml(vscode.l10n.t('Search name, location or note  ( / )'))}" spellcheck="false" aria-label="${escapeHtml(vscode.l10n.t('Search recent projects'))}">
+                        <select class="recent-sort" aria-label="${escapeHtml(vscode.l10n.t('Sort recent projects'))}">
+                            <option value="recent">${escapeHtml(vscode.l10n.t('Recently opened'))}</option>
+                            <option value="name-asc">${escapeHtml(vscode.l10n.t('Name A-Z'))}</option>
+                            <option value="name-desc">${escapeHtml(vscode.l10n.t('Name Z-A'))}</option>
+                            <option value="location">${escapeHtml(vscode.l10n.t('Location'))}</option>
                         </select>
                     </div>
                 </div>
-                <div class="projects-grid" role="list" aria-label="Recent projects"></div>
+                <div class="projects-grid" role="list" aria-label="${escapeHtml(vscode.l10n.t('Recent projects'))}"></div>
                 <p class="no-projects" hidden></p>
                 <div class="recent-footer">
                     <span class="recent-count"></span>
                     <div class="pager">
-                        <button class="pager-button" data-page="-1" aria-label="Previous page">&#8249;</button>
+                        <button class="pager-button" data-page="-1" aria-label="${escapeHtml(vscode.l10n.t('Previous page'))}">&#8249;</button>
                         <span class="pager-label"></span>
-                        <button class="pager-button" data-page="1" aria-label="Next page">&#8250;</button>
+                        <button class="pager-button" data-page="1" aria-label="${escapeHtml(vscode.l10n.t('Next page'))}">&#8250;</button>
                     </div>
                 </div>
             </section>

@@ -5,6 +5,7 @@
     const L = window.StartPageList;
     const app = window.StartPage;
     const { state } = app;
+    const messages = app.data.messages;
     const gridSize = L.parseGridSize(app.data.gridSize);
     const COLUMNS = gridSize.columns;
     let perPage = COLUMNS * gridSize.rows; // changes in "auto" mode as the window resizes
@@ -99,7 +100,7 @@
         if (p.pinned) {
             const pin = element('span', 'pin-mark');
             pin.innerHTML = PIN_SVG;
-            pin.title = 'Pinned';
+            pin.title = messages.pinned;
             nameRow.append(pin);
         }
         nameRow.append(element('span', 'project-name', p.name));
@@ -108,8 +109,8 @@
         if (p.note) { info.append(element('div', 'project-note', p.note)); }
 
         const badges = element('div', 'badges');
-        if (p.missing) { badges.append(element('span', 'badge badge-missing', 'Missing')); }
-        if (p.kind === 'workspace') { badges.append(element('span', 'badge', 'Workspace')); }
+        if (p.missing) { badges.append(element('span', 'badge badge-missing', messages.missing)); }
+        if (p.kind === 'workspace') { badges.append(element('span', 'badge', messages.workspace)); }
         if (p.remote) { badges.append(element('span', 'badge badge-remote', p.remote)); }
         if (badges.childElementCount) { info.append(badges); }
         el.append(info);
@@ -117,7 +118,7 @@
         if (app.showNewWindowButton && !p.missing) {
             const button = element('button', 'card-new-window');
             button.innerHTML = NEW_WINDOW_SVG;
-            button.title = 'Open in new window';
+            button.title = messages.openInNewWindow;
             button.tabIndex = -1;
             el.append(button);
         }
@@ -134,10 +135,10 @@
 
         const filtering = state.query.trim() !== '';
         empty.hidden = arranged.length > 0;
-        empty.textContent = app.projects.length === 0 ? 'No recent projects found' : 'No recent projects match your search';
+        empty.textContent = app.projects.length === 0 ? messages.noRecentProjects : messages.noSearchResults;
         count.textContent = filtering
-            ? `${arranged.length} of ${app.projects.length} projects`
-            : `${arranged.length} project${arranged.length === 1 ? '' : 's'}`;
+            ? messages.filteredProjects.replace('{0}', arranged.length).replace('{1}', app.projects.length)
+            : (arranged.length === 1 ? messages.projectSingular : messages.projectPlural).replace('{0}', arranged.length);
 
         const pages = L.pageCount(arranged.length, perPage);
         pager.hidden = pages === 1;

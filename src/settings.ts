@@ -58,8 +58,8 @@ export function getHeaderSettings(projectsRoot: string): HeaderSettings {
     const config = vscode.workspace.getConfiguration(SECTION);
     return {
         show: config.get<boolean>('header.show', true),
-        title: config.get<string>('header.title', 'Welcome to VS Code').trim(),
-        subtitle: config.get<string>('header.subtitle', 'Pick up a recent project, or find one in ${projectsRoot}')
+        title: config.get<string>('header.title', vscode.l10n.t('Welcome to VS Code')).trim(),
+        subtitle: config.get<string>('header.subtitle', vscode.l10n.t('Pick up a recent project, or find one in ${projectsRoot}'))
             .split('${projectsRoot}').join(projectsRoot).trim()
     };
 }

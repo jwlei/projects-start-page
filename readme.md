@@ -1,5 +1,7 @@
 # Projects Start Page
 
+[Version française](readme.fr.md)
+
 **A start page for VS Code that shows your whole projects folder next to your recent projects.**
 
 VS Code's own welcome page lists a handful of recent folders. The start page opens when VS Code starts without a folder and gives you everything at once: your projects folder as a tree, and your recent projects as a searchable grid you can pin, tag and annotate.
